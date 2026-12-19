@@ -1,0 +1,219 @@
+// Prisma schema — [COMPANY NAME] Drywall public site + operations portal.
+// DATABASE_URL is injected by Railway's PostgreSQL plugin.
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Residential quote request or builder plan upload.
+enum LeadType {
+  RESIDENTIAL
+  BUILDER
+}
+
+/// Lead board columns. CALLED = first call made (goal: under 1 hour).
+/// QUOTED = quote delivered (goal: under 24 hours).
+enum LeadStatus {
+  NEW
+  CALLED
+  QUOTED
+  WON
+  COMPLETED
+  LOST
+}
+
+enum ServiceType {
+  DRYWALL_REPAIR
+  HANG_FINISH
+  TEXTURE_MATCHING
+  REMODEL_BASEMENT
+  NEW_CONSTRUCTION
+  WATER_DAMAGE_RESTORATION
+  OTHER
+}
+
+enum Timeline {
+  ASAP
+  WITHIN_2_WEEKS
+  WITHIN_A_MONTH
+  FLEXIBLE
+}
+
+enum FileKind {
+  PHOTO
+  PLAN
+}
+
+enum JobStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELED
+}
+
+enum ApplicantRole {
+  LABORER
+  HANGER
+  FINISHER
+  CREW_LEAD
+}
+
+enum ApplicantStatus {
+  NEW
+  CONTACTED
+  HIRED
+  PASSED
+}
+
+enum PriceCategory {
+  /// Flat price per repair (patch size tiers, ceiling water damage, etc.)
+  REPAIR_TIER
+  /// Per-square-foot base rate for hang + Level 4 finish.
+  SQFT_RATE
+  /// Multiplier applied to the per-square-foot rate for GA-214 levels 0–5.
+  FINISH_LEVEL
+  /// Per-square-foot texture add-on.
+  TEXTURE_ADDON
+  /// Business settings: deposit percent, minimum charge, trip charge.
+  SETTING
+}
+
+model Lead {
+  id        String      @id @default(cuid())
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  type      LeadType    @default(RESIDENTIAL)
+  status    LeadStatus  @default(NEW)
+  service   ServiceType
+  timeline  Timeline?
+
+  name        String
+  phone       String
+  email       String?
+  address     String?
+  city        String
+  notes       String?
+  /// Builder / GC / restoration company name (builder leads only).
+  companyName String?
+  /// Builder project or subdivision name (builder leads only).
+  projectName String?
+  smsConsent  Boolean @default(false)
+
+  // Speed-to-lead timestamps — drive the KPI snapshot.
+  calledAt    DateTime?
+  quotedAt    DateTime?
+  wonAt       DateTime?
+  lostAt      DateTime?
+  completedAt DateTime?
+  lostReason  String?
+
+  // Latest quote from the price-sheet quote builder.
+  quoteAmount  Decimal? @db.Decimal(10, 2)
+  depositAmount Decimal? @db.Decimal(10, 2)
+  quoteSummary String?
+  depositLink  String?
+
+  autoTextSentAt DateTime?
+  internalNotes  String?
+
+  files LeadFile[]
+  job   Job?
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([type])
+}
+
+/// Job photos and builder plan PDFs, stored on the Railway volume (UPLOAD_DIR).
+/// Served only through the authenticated /api/admin/files/[id] route.
+model LeadFile {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  leadId       String
+  lead         Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  kind         FileKind
+  originalName String
+  storedName   String   @unique
+  mimeType     String
+  sizeBytes    Int
+
+  @@index([leadId])
+}
+
+model Job {
+  id        String    @id @default(cuid())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  leadId    String    @unique
+  lead      Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  status    JobStatus @default(SCHEDULED)
+
+  quotedPrice  Decimal @db.Decimal(10, 2)
+  /// Running totals, kept in sync with JobCostEntry rows inside a transaction.
+  laborHours   Decimal @default(0) @db.Decimal(8, 2)
+  materialCost Decimal @default(0) @db.Decimal(10, 2)
+  dumpFees     Decimal @default(0) @db.Decimal(10, 2)
+
+  scheduledFor      DateTime?
+  completedAt       DateTime?
+  reviewRequestedAt DateTime?
+  notes             String?
+
+  costEntries JobCostEntry[]
+
+  @@index([status])
+  @@index([completedAt])
+}
+
+/// One line of the job-costing log (a day's labor, a material run, a dump trip).
+model JobCostEntry {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  jobId        String
+  job          Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  workDate     DateTime @default(now())
+  laborHours   Decimal  @default(0) @db.Decimal(8, 2)
+  materialCost Decimal  @default(0) @db.Decimal(10, 2)
+  dumpFees     Decimal  @default(0) @db.Decimal(10, 2)
+  note         String?
+  loggedByRole String
+
+  @@index([jobId])
+}
+
+model Applicant {
+  id              String          @id @default(cuid())
+  createdAt       DateTime        @default(now())
+  name            String
+  phone           String
+  role            ApplicantRole
+  yearsExperience Int
+  ownTools        Boolean
+  notes           String?
+  status          ApplicantStatus @default(NEW)
+
+  @@index([createdAt])
+}
+
+/// Configurable base rates and finish-level multipliers used by the quote builder.
+model PriceSheetItem {
+  id          String        @id @default(cuid())
+  key         String        @unique
+  category    PriceCategory
+  label       String
+  unit        String
+  /// Dollars for prices, a multiplier for FINISH_LEVEL, a percent for deposit settings.
+  amount      Decimal       @db.Decimal(10, 2)
+  description String?
+  sortOrder   Int           @default(0)
+  active      Boolean       @default(true)
+  updatedAt   DateTime      @updatedAt
+
+  @@index([category, sortOrder])
+}

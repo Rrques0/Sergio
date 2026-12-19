@@ -1,0 +1,176 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Check, Droplets, Hammer, ShieldCheck, SprayCan, Ruler, Wind } from "lucide-react";
+import { company, gallery, sampleReviews, serviceBySlug, telHref } from "@/config/company";
+import { BeforeAfterSlider } from "@/components/site/BeforeAfterSlider";
+import { CtaPair } from "@/components/site/CtaButtons";
+import { FinalCta } from "@/components/site/FinalCta";
+import { GalleryMedia, PlaceholderBadge } from "@/components/site/GalleryMedia";
+import { PageHero } from "@/components/site/PageHero";
+import { Reveal } from "@/components/site/Reveal";
+import { SampleReviews } from "@/components/site/SampleReviews";
+import { Section, SectionHeading } from "@/components/site/Section";
+
+const service = serviceBySlug("drywall-repair")!;
+
+export const metadata: Metadata = {
+  title: "Drywall Repair in Tulsa — Holes, Cracks, Water Damage",
+  description:
+    "Tulsa drywall repair: holes, cracks, water-damaged ceilings, and texture matching. Call back within 1 hour, written quote within 24 hours, dust-controlled and cleaned up daily.",
+  alternates: { canonical: "/services/drywall-repair" },
+};
+
+const REPAIR_TYPES = [
+  { icon: Hammer, title: "Patches & holes", body: "Doorknob holes, anchor damage, and cut-outs from other trades. Cut square, backed, taped, and feathered wide." },
+  { icon: Droplets, title: "Water damage", body: "Stained, soft, or sagging sections removed back to sound board and replaced. We check for moisture before we close it up." },
+  { icon: Ruler, title: "Cracks & corner bead", body: "Settlement cracks opened and re-taped instead of caulked, so they don't telegraph back through the paint." },
+  { icon: SprayCan, title: "Texture matching", body: "Knockdown, orange peel, skip trowel, or smooth — tested on scrap board first, then blended into your wall." },
+];
+
+const PROCESS = [
+  { title: "You send photos", body: "Close-up and whole-wall shots. We call you back within 1 hour to ask the right questions." },
+  { title: "Written quote within 24 hours", body: "Line-item price, the finish we'll match to, how many visits it needs, and the deposit — in writing." },
+  { title: "Protect the room", body: "Floor covering, plastic barriers with zip doors where needed, and HVAC returns covered in the work area." },
+  { title: "Repair in coats", body: "Compound needs dry time between coats. We schedule short visits so you know exactly when we're there." },
+  { title: "Match and blend", body: "Texture matched and feathered, sanded with dust control, and left ready for primer and paint." },
+  { title: "Construction-manager walkthrough", body: "We inspect the repair with you under good light before we call it done." },
+];
+
+export default function DrywallRepairPage() {
+  const pair = gallery.find((g) => g.id === "repair-doorknob") ?? gallery[0]!;
+
+  return (
+    <>
+      <PageHero
+        eyebrow="Drywall Repair · Tulsa Metro"
+        title={
+          <>
+            Drywall repair that <span className="text-safety">disappears under paint.</span>
+          </>
+        }
+        intro={service.intro}
+        quoteLabel="Get a Repair Quote"
+        quoteHref={`/quote?type=${service.type}`}
+        aside={
+          <div className="rounded-3xl border border-white/10 bg-carbon-800 p-3">
+            <BeforeAfterSlider label={pair.title} before={<GalleryMedia item={pair} side="before" priority />} after={<GalleryMedia item={pair} side="after" />} />
+            <div className="flex items-center justify-between gap-2 px-2 pt-3 pb-1 text-sm text-carbon-300">
+              <span>{pair.title}</span>
+              {!pair.beforePhoto && <PlaceholderBadge />}
+            </div>
+          </div>
+        }
+      >
+        <p className="mt-5 flex items-center gap-2 text-[15px] text-carbon-200">
+          <Droplets className="h-5 w-5 text-safety" aria-hidden="true" />
+          Active leak or soaked ceiling?{" "}
+          <a href={telHref()} className="font-bold text-safety underline underline-offset-4">
+            Call now
+          </a>
+        </p>
+      </PageHero>
+
+      <Section labelledBy="types-title">
+        <SectionHeading id="types-title" eyebrow="What we repair" title="Small hole or a soaked ceiling — same standard." />
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {REPAIR_TYPES.map((t, i) => (
+            <Reveal as="li" key={t.title} delay={i * 70} className="card-dark p-6">
+              <t.icon className="h-8 w-8 text-safety" aria-hidden="true" />
+              <h3 className="mt-4 text-xl font-extrabold">{t.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-carbon-200 md:text-base">{t.body}</p>
+            </Reveal>
+          ))}
+        </ul>
+      </Section>
+
+      <Section tone="light" labelledBy="dust-title">
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <Reveal>
+            <p className="eyebrow mb-3 !text-safety-ink">Dust protection</p>
+            <h2 id="dust-title" className="text-3xl leading-tight font-black sm:text-4xl">
+              We treat your house like it&apos;s occupied — because it is.
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-carbon-600">
+              Drywall dust gets everywhere if nobody plans for it. Protection is part of the quote, not an upgrade.
+            </p>
+          </Reveal>
+          <Reveal delay={100}>
+            <ul className="grid gap-3">
+              {[
+                { icon: ShieldCheck, t: "Floors and furniture covered before any cutting or sanding" },
+                { icon: Wind, t: "Plastic barriers and covered HVAC returns in the work area" },
+                { icon: Check, t: "Dust-control sanding, then a vacuum-and-wipe clean-up every visit" },
+                { icon: Check, t: "Debris bagged and hauled off — not left in your trash can" },
+              ].map((row) => (
+                <li key={row.t} className="card-light flex items-start gap-4 p-5">
+                  <row.icon className="mt-0.5 h-6 w-6 shrink-0 text-safety-ink" aria-hidden="true" />
+                  <span className="font-semibold">{row.t}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section labelledBy="process-title">
+        <SectionHeading id="process-title" eyebrow="Transparent process" title="Exactly what happens, in order." intro="No guessing when we'll show up or what's left. Here's every repair, start to finish." />
+        <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {PROCESS.map((p, i) => (
+            <Reveal as="li" key={p.title} delay={(i % 3) * 70} className="card-dark relative p-6">
+              <span className="font-display text-sm font-black text-safety">STEP {String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-2 text-xl font-extrabold">{p.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-carbon-200 md:text-base">{p.body}</p>
+            </Reveal>
+          ))}
+        </ol>
+        <div className="mt-10">
+          <CtaPair quoteLabel="Get a Repair Quote" quoteHref={`/quote?type=${service.type}`} />
+        </div>
+      </Section>
+
+      <Section tone="darker" labelledBy="faq-title">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+          <SectionHeading id="faq-title" eyebrow="Questions" title="Straight answers." />
+          <div className="space-y-3">
+            {service.faqs.map((f) => (
+              <details key={f.q} className="group card-dark p-6 open:border-safety/40">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-bold">
+                  {f.q}
+                  <span aria-hidden="true" className="text-2xl text-safety transition group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 leading-relaxed text-carbon-200">{f.a}</p>
+              </details>
+            ))}
+            <details className="group card-dark p-6 open:border-safety/40">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-bold">
+                Can I see the finish levels you work to?
+                <span aria-hidden="true" className="text-2xl text-safety transition group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 leading-relaxed text-carbon-200">
+                Yes — our{" "}
+                <Link href="/finish-levels" className="font-semibold text-safety underline underline-offset-4">
+                  Finish Levels page
+                </Link>{" "}
+                walks through GA-214 Levels 0–5 with an interactive lighting demo.
+              </p>
+            </details>
+          </div>
+        </div>
+      </Section>
+
+      <Section labelledBy="reviews-title">
+        <SectionHeading id="reviews-title" eyebrow="Reviews" title="Repair customers" />
+        <SampleReviews reviews={sampleReviews.homeowner} />
+      </Section>
+
+      <FinalCta
+        title="Get your repair quote in 24 hours."
+        body={`Send a few photos. ${company.team[0]?.name ?? "Our construction manager"} or the crew calls you back within ${company.promises.callBackWithin}.`}
+      />
+    </>
+  );
+}

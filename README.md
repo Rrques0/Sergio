@@ -1,3 +1,14 @@
+# Sergio Drywall
+
+This repository holds two Next.js apps:
+
+| Folder | What it is |
+|---|---|
+| `drywall-site/` | Public marketing site + `/admin` operations app (leads, quotes, job costing, reviews, KPIs). Railway-ready — see `drywall-site/RUNBOOK.md`. |
+| `drywall-os/` | Contractor operating system (estimating, invoices, expenses, materials, crew tracking). |
+
+---
+
 # Sergio Drywall OS
 
 Production-grade drywall contractor operating system for estimating, jobs, invoices, expenses, materials, crew tracking, QR codes, PDFs, multilingual workflows, and operator administration.

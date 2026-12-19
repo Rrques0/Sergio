@@ -8,6 +8,7 @@ const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", displa
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
+  ...(process.env.NEXT_PUBLIC_DEMO === "1" ? { robots: { index: false, follow: false } } : {}),
   metadataBase: new URL(siteUrl()),
   title: {
     default: `${company.name} | Drywall Repair & Finishing in Tulsa, OK`,

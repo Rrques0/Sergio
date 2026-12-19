@@ -59,3 +59,11 @@ After any change, redeploy and then check that `/api/health` returns 200.
 2. Rotate `SESSION_SECRET`.
 3. Look for unknown status changes on the Lead Board.
 4. Check the Railway deploy and audit logs.
+
+## Concept preview on GitHub Pages (no server)
+
+`sh scripts/build-preview.sh /sergio` builds the public pages as static files into `preview-out/`
+(no API, admin or database; forms check required fields and show the confirmation page without
+sending anything; the preview is marked noindex). Publish by committing the contents of
+`preview-out/` to the root of the `gh-pages` branch. Repo Settings → Pages → Source: "Deploy from a
+branch", `gh-pages` / `(root)`. URL: `https://<owner>.github.io/<repo>/`.

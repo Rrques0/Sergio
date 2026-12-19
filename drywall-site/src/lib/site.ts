@@ -30,3 +30,8 @@ export function localBusinessJsonLd(): Record<string, unknown> {
   }
   return data;
 }
+
+/** Prefix a /public asset path with the deploy base path (set only for the static preview build). */
+export function withBase(path: string): string {
+  return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
+}

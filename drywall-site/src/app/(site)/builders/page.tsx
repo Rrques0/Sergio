@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CalendarCheck2, Clock, Download, Upload, FileCheck2, HardHat, PhoneCall, Users, ClipboardList, Camera } from "lucide-react";
+import { withBase } from "@/lib/site";
 import { company, sampleReviews, telHref } from "@/config/company";
 import { BuilderPlanForm } from "@/components/forms/BuilderPlanForm";
 import { FinalCta } from "@/components/site/FinalCta";
@@ -58,7 +59,7 @@ export default function BuildersPage() {
               <a href="#plans" className="btn-quote">
                 <Upload className="h-5 w-5" aria-hidden="true" /> Upload Blueprints (PDF) — Takeoff in {company.promises.quoteWithin}
               </a>
-              <a href={company.coiPath} download className="btn border border-white/15 bg-[#0b1726] text-plaster hover:border-white/35">
+              <a href={withBase(company.coiPath)} download className="btn border border-white/15 bg-[#0b1726] text-plaster hover:border-white/35">
                 <Download className="h-5 w-5 text-safety" aria-hidden="true" /> Download COI / Certificate of Insurance (PDF)
               </a>
             </div>
@@ -129,7 +130,7 @@ export default function BuildersPage() {
               {company.trustBar[0]}. Download the current certificate below, or call and we&apos;ll have our agent issue one naming you as certificate holder.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a href={company.coiPath} download className="btn-call">
+              <a href={withBase(company.coiPath)} download className="btn-call">
                 <Download className="h-5 w-5 text-safety" aria-hidden="true" /> COI (PDF)
               </a>
               <a href={telHref()} className="btn-call">

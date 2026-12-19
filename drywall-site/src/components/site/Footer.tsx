@@ -78,6 +78,7 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {company.name} · {company.trustBar.join(" • ")}
           </p>
+          {process.env.NEXT_PUBLIC_DEMO === "1" && <p className="text-carbon-400">Concept preview — placeholder content; forms are not connected yet.</p>}
         </div>
       </div>
     </footer>

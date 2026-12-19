@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Camera, Download, FileCheck2, Sparkles } from "lucide-react";
+import { withBase } from "@/lib/site";
 import { company, gallery, sampleReviews } from "@/config/company";
 import { BeforeAfterSlider } from "@/components/site/BeforeAfterSlider";
 import { CtaPair } from "@/components/site/CtaButtons";
@@ -112,7 +113,7 @@ export default function HomePage() {
             <Link href="/builders#plans" className="btn-quote">
               Send Us Your Plans <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
-            <a href={company.coiPath} className="btn border border-white/20 bg-navy-800 text-plaster hover:border-white/40" download>
+            <a href={withBase(company.coiPath)} className="btn border border-white/20 bg-navy-800 text-plaster hover:border-white/40" download>
               <Download className="h-5 w-5 text-safety" aria-hidden="true" /> Certificate of Insurance
             </a>
           </div>

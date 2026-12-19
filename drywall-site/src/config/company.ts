@@ -521,7 +521,7 @@ export const gallery: GalleryItem[] = [
 /* ───────────────────────────── HELPERS ───────────────────────────── */
 
 export function telHref(): string {
-  return company.phone.e164 ? `tel:${company.phone.e164}` : "/quote";
+  return company.phone.e164 ? `tel:${company.phone.e164}` : `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/quote`;
 }
 
 export function fullAddress(): string {

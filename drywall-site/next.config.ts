@@ -12,29 +12,37 @@ const securityHeaders = [
   },
 ];
 
+// DEMO_EXPORT=1 builds a static preview (no API, admin or database) for GitHub Pages.
+const demo = process.env.DEMO_EXPORT === "1";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || undefined;
+
 const nextConfig: NextConfig = {
-  output: "standalone",
+  output: demo ? "export" : "standalone",
+  ...(demo ? { basePath, trailingSlash: true } : {}),
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
+    unoptimized: demo,
     formats: ["image/avif", "image/webp"],
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "@react-three/drei"],
   },
-  async headers() {
-    return [
-      { source: "/:path*", headers: securityHeaders },
-      {
-        source: "/admin/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }],
-      },
-      {
-        source: "/api/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }],
-      },
-    ];
-  },
+  ...(demo ? {} : { headers }),
 };
+
+async function headers() {
+  return [
+    { source: "/:path*", headers: securityHeaders },
+    {
+      source: "/admin/:path*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }],
+    },
+    {
+      source: "/api/:path*",
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }],
+    },
+  ];
+}
 
 export default nextConfig;

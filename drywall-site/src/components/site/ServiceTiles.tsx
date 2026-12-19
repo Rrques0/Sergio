@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Building2, Droplets, Hammer, Home, Layers, SprayCan, type LucideIcon } from "lucide-react";
 import { services, type ServiceSlug } from "@/config/company";
 import { Reveal } from "./Reveal";
+import { IsoGlyph } from "./IsoGlyph";
 
 export const serviceIcons: Record<ServiceSlug, LucideIcon> = {
   "drywall-repair": Hammer,
@@ -38,5 +39,30 @@ export function ServiceTiles() {
         );
       })}
     </ul>
+  );
+}
+
+/** Compact "kinetic" service cards used on the home page: icon + isometric block + name. */
+export function ServiceCards({ className = "" }: { className?: string }) {
+  return (
+    <>
+      {services.map((s, i) => {
+        const Icon = serviceIcons[s.slug];
+        return (
+          <Reveal as="li" key={s.slug} delay={i * 50} className={className}>
+            <Link
+              href={`/services/${s.slug}`}
+              className="group relative flex h-full flex-col justify-between gap-3 overflow-hidden rounded-xl border border-white/8 bg-carbon-800 p-4 transition duration-300 hover:-translate-y-1 hover:border-safety/50 hover:bg-carbon-700 hover:shadow-[0_12px_40px_-12px_rgba(255,85,0,0.45)]"
+            >
+              <span className="flex items-center gap-2">
+                <Icon className="h-9 w-9 text-safety transition duration-500 group-hover:-rotate-12" strokeWidth={1.6} aria-hidden="true" />
+                <IsoGlyph slug={s.slug} className="h-14 w-14 transition duration-500 group-hover:-translate-y-1 group-hover:scale-110" />
+              </span>
+              <span className="text-[15px] leading-tight font-semibold text-plaster">{s.name}</span>
+            </Link>
+          </Reveal>
+        );
+      })}
+    </>
   );
 }

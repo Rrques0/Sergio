@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { FinalCta } from "@/components/site/FinalCta";
 import { GalleryGrid } from "@/components/site/GalleryGrid";
-import { PageHero } from "@/components/site/PageHero";
-import { Section } from "@/components/site/Section";
+import { CtaPair } from "@/components/site/CtaButtons";
 
 export const metadata: Metadata = {
   title: "Project Gallery — Tulsa Drywall Before & After",
@@ -13,18 +12,17 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Project gallery"
-        title={
-          <>
-            Before. After. <span className="text-safety">Drag to compare.</span>
-          </>
-        }
-        intro="Filter by job type and slide each project to see the finished wall. Real Tulsa-metro job photos are added here as projects are completed."
-      />
-      <Section>
-        <GalleryGrid />
-      </Section>
+      <section className="noise relative overflow-hidden border-b border-white/8">
+        <div aria-hidden="true" className="pointer-events-none absolute top-24 left-1/2 h-[26rem] w-[40rem] -translate-x-1/2 rounded-full bg-safety/8 blur-3xl" />
+        <div className="container-x relative pt-10 pb-16 sm:pt-14">
+          <div className="mx-auto mb-8 max-w-3xl text-center">
+            <h1 className="text-[2.1rem] leading-[1.06] font-bold sm:text-5xl">Project Gallery — Tulsa Before &amp; After</h1>
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-carbon-200">Drag the split to compare. Real Tulsa-metro job photos replace these illustrations as projects are completed.</p>
+            <CtaPair className="mt-6 justify-center" quoteLabel="Get a Quote" />
+          </div>
+          <GalleryGrid />
+        </div>
+      </section>
       <FinalCta title="Want yours to look like the “after”?" />
     </>
   );

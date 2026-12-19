@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Loader2, Send } from "lucide-react";
 import { serviceArea } from "@/config/company";
 import { SERVICE_TYPES, serviceTypeLabel, TIMELINES, timelineLabel, type ServiceTypeName } from "@/lib/labels";
@@ -12,7 +12,7 @@ import { useFormSubmit } from "./useFormSubmit";
 
 const PHOTO_RULES = { maxFiles: 8, maxMb: 10, accept: ["image/jpeg", "image/png", "image/webp"] };
 
-export function QuoteForm() {
+export function QuoteForm({ aside }: { aside?: ReactNode } = {}) {
   const router = useRouter();
   const params = useSearchParams();
   const preset = params.get("type");
@@ -32,6 +32,10 @@ export function QuoteForm() {
   return (
     <form onSubmit={onSubmit} onFocus={markStarted} noValidate className="relative space-y-5">
       <Honeypot />
+      <div className={aside ? "grid items-stretch gap-5 md:grid-cols-2" : ""}>
+        <FileDrop label="Photos of the damage or space" files={photos} onChange={setPhotos} rules={PHOTO_RULES} error={fe.photos} kind="photo" />
+        {aside}
+      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="name" label="Name" required error={fe.name}>
           <input {...errProps("name", fe.name)} className="field" autoComplete="name" required maxLength={100} />
@@ -92,8 +96,6 @@ export function QuoteForm() {
           </p>
         )}
       </fieldset>
-
-      <FileDrop label="Photos of the damage or space" files={photos} onChange={setPhotos} rules={PHOTO_RULES} error={fe.photos} kind="photo" />
 
       <Field id="notes" label="Notes" error={fe.notes}>
         <textarea {...errProps("notes", fe.notes)} className="field min-h-28" maxLength={2000} placeholder="Size of the area, what happened, texture, anything we should know." />

@@ -1,12 +1,15 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
-import { APPLICANT_ROLES, applicantRoleLabel } from "@/lib/labels";
+import { APPLICANT_ROLES, applicantRoleLabel, type ApplicantRoleName } from "@/lib/labels";
 import { errProps, Field, FormAlert, Honeypot } from "./fields";
 import { useFormSubmit } from "./useFormSubmit";
 
 export function CareerForm() {
+  const preset = useSearchParams().get("role");
+  const defaultRole = APPLICANT_ROLES.includes(preset as ApplicantRoleName) ? (preset as ApplicantRoleName) : "";
   const [done, setDone] = useState(false);
   const { state, onSubmit, markStarted } = useFormSubmit<{ ok: true }>("/api/careers", { onSuccess: () => setDone(true) });
   const fe = state.fieldErrors;
@@ -32,7 +35,7 @@ export function CareerForm() {
           <input {...errProps("phone", fe.phone)} className="field" type="tel" inputMode="tel" autoComplete="tel" required />
         </Field>
         <Field id="role" label="Role" required error={fe.role}>
-          <select {...errProps("role", fe.role)} className="field" defaultValue="" required>
+          <select key={defaultRole} {...errProps("role", fe.role)} className="field" defaultValue={defaultRole} required>
             <option value="" disabled>
               Choose one…
             </option>

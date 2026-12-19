@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Droplets, Hammer, ShieldCheck, SprayCan, Ruler, Wind } from "lucide-react";
-import { company, gallery, sampleReviews, serviceBySlug, telHref } from "@/config/company";
-import { BeforeAfterSlider } from "@/components/site/BeforeAfterSlider";
+import { Check, Droplets, ShieldCheck, Wind } from "lucide-react";
+import { company, sampleReviews, serviceBySlug, telHref, type WallScene } from "@/config/company";
 import { CtaPair } from "@/components/site/CtaButtons";
 import { FinalCta } from "@/components/site/FinalCta";
-import { GalleryMedia, PlaceholderBadge } from "@/components/site/GalleryMedia";
-import { PageHero } from "@/components/site/PageHero";
+import { TextureZoom } from "@/components/site/TextureZoom";
+import { WallIllustration } from "@/components/site/WallIllustration";
+import { MuddingHero } from "@/components/three/MuddingHero";
 import { Reveal } from "@/components/site/Reveal";
-import { SampleReviews } from "@/components/site/SampleReviews";
+import { ReviewStrip } from "@/components/site/ReviewStrip";
 import { Section, SectionHeading } from "@/components/site/Section";
 
 const service = serviceBySlug("drywall-repair")!;
@@ -20,11 +20,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services/drywall-repair" },
 };
 
-const REPAIR_TYPES = [
-  { icon: Hammer, title: "Patches & holes", body: "Doorknob holes, anchor damage, and cut-outs from other trades. Cut square, backed, taped, and feathered wide." },
-  { icon: Droplets, title: "Water damage", body: "Stained, soft, or sagging sections removed back to sound board and replaced. We check for moisture before we close it up." },
-  { icon: Ruler, title: "Cracks & corner bead", body: "Settlement cracks opened and re-taped instead of caulked, so they don't telegraph back through the paint." },
-  { icon: SprayCan, title: "Texture matching", body: "Knockdown, orange peel, skip trowel, or smooth — tested on scrap board first, then blended into your wall." },
+const REPAIR_TYPES: { scene: WallScene; title: string; body: string }[] = [
+  { scene: "hole", title: "Holes & Water Damage", body: "Doorknob holes, cut-outs, and soft board removed back to sound drywall." },
+  { scene: "water-stain", title: "Ceiling Patching", body: "Leak stains and sagging sections replaced and blended." },
+  { scene: "knockdown", title: "Texture Matching", body: "Tested on scrap board first, then feathered in." },
+  { scene: "orange-peel", title: "Texture Types", body: "Knockdown, orange peel, skip trowel, swirl, smooth." },
 ];
 
 const PROCESS = [
@@ -37,57 +37,74 @@ const PROCESS = [
 ];
 
 export default function DrywallRepairPage() {
-  const pair = gallery.find((g) => g.id === "repair-doorknob") ?? gallery[0]!;
-
   return (
     <>
-      <PageHero
-        eyebrow="Drywall Repair · Tulsa Metro"
-        title={
-          <>
-            Drywall repair that <span className="text-safety">disappears under paint.</span>
-          </>
-        }
-        intro={service.intro}
-        quoteLabel="Get a Repair Quote"
-        quoteHref={`/quote?type=${service.type}`}
-        aside={
-          <div className="rounded-3xl border border-white/10 bg-carbon-800 p-3">
-            <BeforeAfterSlider label={pair.title} before={<GalleryMedia item={pair} side="before" priority />} after={<GalleryMedia item={pair} side="after" />} />
-            <div className="flex items-center justify-between gap-2 px-2 pt-3 pb-1 text-sm text-carbon-300">
-              <span>{pair.title}</span>
-              {!pair.beforePhoto && <PlaceholderBadge />}
+      {/* ─────────── HERO: liquid patch ─────────── */}
+      <section className="relative isolate overflow-hidden border-b border-white/8 bg-carbon-800">
+        <MuddingHero className="h-[72svh] min-h-[30rem] w-full lg:h-[74svh]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon-900 via-carbon-900/55 to-transparent lg:bg-gradient-to-r lg:from-carbon-900/92 lg:via-carbon-900/40 lg:to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 lg:inset-y-0 lg:flex lg:items-center">
+          <div className="container-x pb-8 lg:pb-0">
+            <div className="max-w-xl">
+              <p className="mb-3 text-sm font-semibold text-safety">Drywall Repair · Tulsa Metro</p>
+              <h1 className="text-[2.2rem] leading-[1.04] font-bold sm:text-5xl lg:text-6xl">Drywall repair that disappears under paint.</h1>
+              <p className="mt-4 hidden max-w-lg text-lg leading-relaxed text-carbon-200 sm:block">{service.intro}</p>
+              <CtaPair quoteLabel="Get a Repair Quote" quoteHref={`/quote?type=${service.type}`} className="mt-6" />
+              <p className="mt-4 flex items-center gap-2 text-[15px] text-carbon-200">
+                <Droplets className="h-5 w-5 text-safety" aria-hidden="true" />
+                Active leak or soaked ceiling?{" "}
+                <a href={telHref()} className="font-bold text-safety underline underline-offset-4">
+                  Call now
+                </a>
+              </p>
             </div>
           </div>
-        }
-      >
-        <p className="mt-5 flex items-center gap-2 text-[15px] text-carbon-200">
-          <Droplets className="h-5 w-5 text-safety" aria-hidden="true" />
-          Active leak or soaked ceiling?{" "}
-          <a href={telHref()} className="font-bold text-safety underline underline-offset-4">
-            Call now
-          </a>
-        </p>
-      </PageHero>
+        </div>
+      </section>
 
+      {/* ─────────── REPAIR & TEXTURE CARDS ─────────── */}
       <Section labelledBy="types-title">
-        <SectionHeading id="types-title" eyebrow="What we repair" title="Small hole or a soaked ceiling — same standard." />
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 id="types-title" className="mb-7 text-2xl font-bold sm:text-3xl">
+          Drywall Repair &amp; Texture Matching
+        </h2>
+        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {REPAIR_TYPES.map((t, i) => (
-            <Reveal as="li" key={t.title} delay={i * 70} className="card-dark p-6">
-              <t.icon className="h-8 w-8 text-safety" aria-hidden="true" />
-              <h3 className="mt-4 text-xl font-extrabold">{t.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-carbon-200 md:text-base">{t.body}</p>
+            <Reveal as="li" key={t.title} delay={i * 70}>
+              <div className="group overflow-hidden rounded-xl border border-white/8 bg-carbon-800">
+                <div className="aspect-[4/3] overflow-hidden">
+                  <WallIllustration scene={t.scene} className="h-full w-full transition duration-700 group-hover:scale-110" />
+                </div>
+                <div className="p-4">
+                  <h3 className="text-base font-bold sm:text-lg">{t.title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-carbon-300 sm:text-[15px]">{t.body}</p>
+                </div>
+              </div>
             </Reveal>
           ))}
         </ul>
+
+        <div className="mt-16 grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+          <Reveal>
+            <h2 className="text-2xl font-bold sm:text-3xl">Texture, up close.</h2>
+            <p className="mt-4 max-w-lg text-lg leading-relaxed text-carbon-200">
+              Move over the swatch to zoom in. Knockdown, orange peel, skip trowel or smooth — we test the match on scrap board first, then blend it into your wall so
+              the patch doesn&apos;t show.
+            </p>
+            <Link href="/finish-levels" className="mt-5 inline-flex items-center gap-1.5 font-display font-bold text-safety hover:underline">
+              Compare finish levels L0–L5 →
+            </Link>
+          </Reveal>
+          <Reveal delay={100}>
+            <TextureZoom scene="knockdown" label="Close-up of a knockdown texture swatch with a zoom lens" className="aspect-[16/9]" />
+          </Reveal>
+        </div>
       </Section>
 
       <Section tone="light" labelledBy="dust-title">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <p className="eyebrow mb-3 !text-safety-ink">Dust protection</p>
-            <h2 id="dust-title" className="text-3xl leading-tight font-black sm:text-4xl">
+            <h2 id="dust-title" className="text-3xl leading-tight font-bold sm:text-4xl">
               We treat your house like it&apos;s occupied — because it is.
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-carbon-600">
@@ -117,8 +134,8 @@ export default function DrywallRepairPage() {
         <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {PROCESS.map((p, i) => (
             <Reveal as="li" key={p.title} delay={(i % 3) * 70} className="card-dark relative p-6">
-              <span className="font-display text-sm font-black text-safety">STEP {String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-2 text-xl font-extrabold">{p.title}</h3>
+              <span className="font-display text-sm font-bold text-safety">STEP {String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-2 text-xl font-bold">{p.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-carbon-200 md:text-base">{p.body}</p>
             </Reveal>
           ))}
@@ -164,7 +181,7 @@ export default function DrywallRepairPage() {
 
       <Section labelledBy="reviews-title">
         <SectionHeading id="reviews-title" eyebrow="Reviews" title="Repair customers" />
-        <SampleReviews reviews={sampleReviews.homeowner} />
+        <ReviewStrip reviews={sampleReviews.homeowner} />
       </Section>
 
       <FinalCta

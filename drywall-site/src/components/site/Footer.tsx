@@ -1,50 +1,35 @@
 import Link from "next/link";
-import { MapPin, Phone, Clock, Mail } from "lucide-react";
 import { company, fullAddress, serviceArea, services, telHref } from "@/config/company";
-import { Logo } from "./Logo";
 import { NAV } from "./nav";
 
+/** Centered NAP footer with a live "dispatch status" bar. NAP must match the Google Business Profile exactly. */
 export function Footer() {
+  const name = company.name.replace(/\s*Drywall$/, "");
   return (
     <footer className="border-t border-white/8 bg-carbon-950 pb-28 md:pb-0">
-      <div className="container-x grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-4">
-        {/* NAP — must match the Google Business Profile exactly. */}
-        <div className="space-y-4" itemScope itemType="https://schema.org/HomeAndConstructionBusiness">
-          <Logo />
-          <p className="font-display text-lg font-bold text-plaster" itemProp="name">
-            {company.name}
-          </p>
-          <ul className="space-y-3 text-[15px] text-carbon-200">
-            <li className="flex gap-3">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-safety" aria-hidden="true" />
-              <span itemProp="address">{fullAddress()}</span>
-            </li>
-            <li className="flex gap-3">
-              <Phone className="mt-0.5 h-5 w-5 shrink-0 text-safety" aria-hidden="true" />
-              <a href={telHref()} className="hover:text-plaster" itemProp="telephone">
-                {company.phone.display}
-              </a>
-            </li>
-            <li className="flex gap-3">
-              <Mail className="mt-0.5 h-5 w-5 shrink-0 text-safety" aria-hidden="true" />
-              <span>{company.email}</span>
-            </li>
-            <li className="flex gap-3">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-safety" aria-hidden="true" />
-              <span>
-                {company.hours.map((h) => (
-                  <span key={h} className="block">
-                    {h}
-                  </span>
-                ))}
-              </span>
-            </li>
-          </ul>
-        </div>
+      <div className="container-x py-14 text-center" itemScope itemType="https://schema.org/HomeAndConstructionBusiness">
+        <p className="font-display leading-tight font-bold" itemProp="name" content={company.name}>
+          <span className="block text-2xl text-plaster sm:text-3xl">{name}</span>
+          <span className="block text-2xl text-safety sm:text-3xl">Drywall</span>
+        </p>
+        <p className="mx-auto mt-4 max-w-3xl text-[15px] text-carbon-200">
+          <span itemProp="address">{fullAddress()}</span>
+          <span className="mx-2 text-carbon-500" aria-hidden="true">
+            ·
+          </span>
+          <a href={telHref()} className="hover:text-plaster" itemProp="telephone">
+            {company.phone.display}
+          </a>
+          <span className="mx-2 text-carbon-500" aria-hidden="true">
+            ·
+          </span>
+          <span>{company.email}</span>
+        </p>
 
-        <div>
-          <h2 className="eyebrow mb-4">Company</h2>
-          <ul className="space-y-2.5 text-[15px]">
+        <hr className="mx-auto my-8 max-w-4xl border-white/8" />
+
+        <nav aria-label="Footer">
+          <ul className="mx-auto flex max-w-4xl flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
             {[...NAV, { href: "/quote", label: "Get a Quote" }].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-carbon-200 hover:text-plaster">
@@ -53,46 +38,45 @@ export function Footer() {
               </li>
             ))}
           </ul>
-        </div>
-
-        <div>
-          <h2 className="eyebrow mb-4">Services</h2>
-          <ul className="space-y-2.5 text-[15px]">
+          <ul className="mx-auto mt-3 flex max-w-4xl flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
             {services.map((s) => (
               <li key={s.slug}>
-                <Link href={`/services/${s.slug}`} className="text-carbon-200 hover:text-plaster">
+                <Link href={`/services/${s.slug}`} className="text-carbon-300 hover:text-plaster">
                   {s.name}
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
-
-        <div>
-          <h2 className="eyebrow mb-4">Service Area</h2>
-          <ul className="space-y-2.5 text-[15px]">
+          <ul className="mx-auto mt-3 flex max-w-4xl flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
             {serviceArea.map((c) => (
               <li key={c.slug}>
-                <Link href={`/service-area/${c.slug}`} className="text-carbon-200 hover:text-plaster">
+                <Link href={`/service-area/${c.slug}`} className="text-carbon-300 hover:text-plaster">
                   Drywall in {c.name}, OK
                 </Link>
               </li>
             ))}
           </ul>
+        </nav>
+
+        <div className="mt-8">
+          <p className="text-xs font-bold tracking-[0.2em] text-carbon-300 uppercase">Hours</p>
+          <p className="mt-1.5 text-[15px] text-carbon-200">{company.hours.join(" | ")}</p>
         </div>
       </div>
 
-      <div className="border-t border-white/8">
-        <div className="container-x flex flex-col gap-3 py-6 text-sm text-carbon-300 md:flex-row md:items-center md:justify-between">
-          <p>
-            © {new Date().getFullYear()} {company.name}. {company.trustBar.join(" • ")}.
-          </p>
-          <p className="flex items-center gap-2">
+      <div className="border-t border-white/8 bg-carbon-900">
+        <div className="container-x flex flex-col items-center gap-2 py-4 text-center text-sm text-carbon-300 md:flex-row md:justify-between md:text-left">
+          <p className="flex items-center gap-2.5">
             <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-safety" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-safety" />
             </span>
-            Every lead answered within {company.promises.callBackWithin}. Quotes within {company.promises.quoteWithin}.
+            <span>
+              <span className="font-semibold text-plaster">Dispatch:</span> every lead answered within {company.promises.callBackWithin} · written quotes within {company.promises.quoteWithin}
+            </span>
+          </p>
+          <p>
+            © {new Date().getFullYear()} {company.name} · {company.trustBar.join(" • ")}
           </p>
         </div>
       </div>

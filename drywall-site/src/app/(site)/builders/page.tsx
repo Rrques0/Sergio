@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { CalendarCheck2, Clock, Download, FileCheck2, HardHat, PhoneCall, Users, ClipboardList, Camera } from "lucide-react";
+import { CalendarCheck2, Clock, Download, Upload, FileCheck2, HardHat, PhoneCall, Users, ClipboardList, Camera } from "lucide-react";
 import { company, sampleReviews, telHref } from "@/config/company";
 import { BuilderPlanForm } from "@/components/forms/BuilderPlanForm";
 import { FinalCta } from "@/components/site/FinalCta";
-import { PageHero } from "@/components/site/PageHero";
+import { CtaPair } from "@/components/site/CtaButtons";
+import { BlueprintSvg } from "@/components/site/BlueprintSvg";
+import { ReviewStrip } from "@/components/site/ReviewStrip";
+import { BlueprintBuilding } from "@/components/three/BlueprintBuilding";
 import { Reveal } from "@/components/site/Reveal";
 import { SampleReviews } from "@/components/site/SampleReviews";
 import { Section, SectionHeading } from "@/components/site/Section";
@@ -25,27 +28,55 @@ const TURNAROUND = [
 export default function BuildersPage() {
   return (
     <>
-      <PageHero
-        eyebrow="For builders, GCs & restoration partners"
-        title={
-          <>
-            The drywall sub that <span className="text-safety">keeps your schedule.</span>
-          </>
-        }
-        intro="Send plans, get a takeoff-based quote within 24 hours, and deal with one construction manager from hang to final walk."
-        quoteLabel="Send Us Your Plans"
-        quoteHref="#plans"
-      >
-        <a href={company.coiPath} download className="mt-4 inline-flex items-center gap-2 font-display font-bold text-safety underline-offset-4 hover:underline">
-          <Download className="h-5 w-5" aria-hidden="true" /> Download our Certificate of Insurance (PDF)
-        </a>
-      </PageHero>
+      {/* ─────────── HERO: blueprint building exploder ─────────── */}
+      <section id="bp-hero" className="relative overflow-hidden border-b border-white/8 bg-[#0b1726]">
+        <div aria-hidden="true" className="blueprint-grid absolute inset-0 opacity-50" />
+        <div aria-hidden="true" className="pointer-events-none absolute top-1/3 left-1/2 h-[28rem] w-[46rem] -translate-x-1/2 rounded-full bg-[#2f6fd0]/15 blur-3xl" />
+        <div className="container-x relative pt-10 pb-6 sm:pt-14">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-[2rem] leading-[1.08] font-bold sm:text-5xl">For Tulsa Builders &amp; GCs — Drywall Subcontracting</h1>
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-[#c9d6e3]">
+              Send plans, get a takeoff-based quote within {company.promises.quoteWithin}, and deal with one construction manager from hang to final walk.
+            </p>
+            <CtaPair className="mt-6 justify-center" quoteLabel="Send Us Your Plans" quoteHref="#plans" />
+          </div>
+          <BlueprintBuilding scrollTarget="#bp-hero" className="mx-auto mt-2 aspect-[16/11] w-full max-w-5xl sm:aspect-[16/8]" />
+        </div>
+      </section>
+
+      <section aria-labelledby="takeoff-title" className="relative overflow-hidden bg-[#0d1b2d] py-14 sm:py-20">
+        <div className="container-x grid items-center gap-10 lg:grid-cols-2">
+          <Reveal>
+            <h2 id="takeoff-title" className="text-2xl font-bold sm:text-3xl">
+              Plans in. Number back in {company.promises.quoteWithin}.
+            </h2>
+            <p className="mt-4 max-w-lg text-lg leading-relaxed text-[#c9d6e3]">
+              Upload PDF blueprints — or photos of printed sheets. We do the takeoff floor by floor, note finish level and texture, and send a written number with the crew
+              dates we can commit to.
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:items-start">
+              <a href="#plans" className="btn-quote">
+                <Upload className="h-5 w-5" aria-hidden="true" /> Upload Blueprints (PDF) — Takeoff in {company.promises.quoteWithin}
+              </a>
+              <a href={company.coiPath} download className="btn border border-white/15 bg-[#0b1726] text-plaster hover:border-white/35">
+                <Download className="h-5 w-5 text-safety" aria-hidden="true" /> Download COI / Certificate of Insurance (PDF)
+              </a>
+            </div>
+          </Reveal>
+          <Reveal delay={100}>
+            <BlueprintSvg exploded className="mx-auto w-full max-w-lg" />
+          </Reveal>
+        </div>
+        <div className="container-x mt-12">
+          <ReviewStrip reviews={sampleReviews.builder} />
+        </div>
+      </section>
 
       <Section labelledBy="contact-title">
         <div className="grid gap-5 lg:grid-cols-3">
           <Reveal className="card-dark p-7 lg:col-span-2">
             <HardHat className="h-9 w-9 text-safety" aria-hidden="true" />
-            <h2 id="contact-title" className="mt-4 text-2xl font-black sm:text-3xl">
+            <h2 id="contact-title" className="mt-4 text-2xl font-bold sm:text-3xl">
               One construction manager. One phone number.
             </h2>
             <p className="mt-3 text-lg leading-relaxed text-carbon-200">
@@ -55,7 +86,7 @@ export default function BuildersPage() {
           </Reveal>
           <Reveal delay={100} className="card-dark p-7">
             <Users className="h-9 w-9 text-safety" aria-hidden="true" />
-            <h2 className="mt-4 text-2xl font-black">Crew capacity</h2>
+            <h2 className="mt-4 text-2xl font-bold">Crew capacity</h2>
             <p className="mt-3 leading-relaxed text-carbon-200">
               A family-run crew of partners who hang and finish themselves. Tell us your schedule up front and we&apos;ll confirm, in writing, the dates we can staff before we
               take the job — no overbooking.
@@ -72,7 +103,7 @@ export default function BuildersPage() {
             {TURNAROUND.map((t, i) => (
               <Reveal as="li" key={t.label} delay={i * 70} className="rounded-2xl border border-white/10 bg-navy-800/80 p-6">
                 <t.icon className="h-7 w-7 text-safety" aria-hidden="true" />
-                <p className="mt-4 font-display text-3xl font-black">{t.value}</p>
+                <p className="mt-4 font-display text-3xl font-bold">{t.value}</p>
                 <p className="mt-1 text-[#c9d6e3]">{t.label}</p>
               </Reveal>
             ))}
@@ -84,7 +115,7 @@ export default function BuildersPage() {
         <div className="grid gap-5 md:grid-cols-2">
           <Reveal className="card-dark p-7">
             <Camera className="h-8 w-8 text-safety" aria-hidden="true" />
-            <h2 id="restoration-title" className="mt-4 text-2xl font-black">
+            <h2 id="restoration-title" className="mt-4 text-2xl font-bold">
               Restoration & insurance rebuilds
             </h2>
             <p className="mt-3 leading-relaxed text-carbon-200">
@@ -93,7 +124,7 @@ export default function BuildersPage() {
           </Reveal>
           <Reveal delay={100} className="card-dark p-7">
             <Clock className="h-8 w-8 text-safety" aria-hidden="true" />
-            <h2 className="mt-4 text-2xl font-black">Certificate of Insurance</h2>
+            <h2 className="mt-4 text-2xl font-bold">Certificate of Insurance</h2>
             <p className="mt-3 leading-relaxed text-carbon-200">
               {company.trustBar[0]}. Download the current certificate below, or call and we&apos;ll have our agent issue one naming you as certificate holder.
             </p>

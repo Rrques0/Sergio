@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { GalleryItem } from "@/config/company";
-import { WallIllustration } from "./WallIllustration";
+import { RoomIllustration } from "./RoomIllustration";
 
 /** Real job photo when configured, otherwise an illustrated placeholder. */
 export function GalleryMedia({ item, side, priority = false }: { item: GalleryItem; side: "before" | "after"; priority?: boolean }) {
@@ -8,7 +8,7 @@ export function GalleryMedia({ item, side, priority = false }: { item: GalleryIt
   if (photo) {
     return <Image src={photo} alt={`${item.title} — ${side}`} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" priority={priority} />;
   }
-  return <WallIllustration scene={side === "before" ? item.beforeScene : item.afterScene} title={`Illustration placeholder: ${item.title}, ${side}`} />;
+  return <RoomIllustration scene={side === "before" ? item.beforeScene : item.afterScene} title={`Illustration placeholder: ${item.title}, ${side}`} />;
 }
 
 export function PlaceholderBadge() {

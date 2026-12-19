@@ -3,6 +3,8 @@
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { MoveHorizontal } from "lucide-react";
 
+const TILT = 9;
+
 /**
  * Kinetic before/after comparison. Drag anywhere (mouse, pen, or touch), or use
  * arrow keys on the focused handle. The range input carries the accessible value.
@@ -15,6 +17,7 @@ export function BeforeAfterSlider({
   afterLabel = "After",
   initial = 50,
   className = "",
+  diagonal = false,
 }: {
   before: ReactNode;
   after: ReactNode;
@@ -23,6 +26,8 @@ export function BeforeAfterSlider({
   afterLabel?: string;
   initial?: number;
   className?: string;
+  /** Split along a tilted, glowing line instead of a vertical one. */
+  diagonal?: boolean;
 }) {
   const [pos, setPos] = useState(initial);
   const [dragging, setDragging] = useState(false);
@@ -53,7 +58,11 @@ export function BeforeAfterSlider({
         onPointerCancel={() => setDragging(false)}
       >
         <div className="absolute inset-0 [&>*]:h-full [&>*]:w-full [&>*]:object-cover">{after}</div>
-        <div className="absolute inset-0 [&>*]:h-full [&>*]:w-full [&>*]:object-cover" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }} aria-hidden="true">
+        <div
+          className="absolute inset-0 [&>*]:h-full [&>*]:w-full [&>*]:object-cover"
+          style={{ clipPath: diagonal ? `polygon(0 0, ${pos + TILT}% 0, ${pos - TILT}% 100%, 0 100%)` : `inset(0 ${100 - pos}% 0 0)` }}
+          aria-hidden="true"
+        >
           {before}
         </div>
 
@@ -62,10 +71,16 @@ export function BeforeAfterSlider({
         </span>
         <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-safety px-3 py-1 text-xs font-bold tracking-wider text-carbon-900 uppercase">{afterLabel}</span>
 
+        {diagonal && (
+          <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line x1={pos + TILT} y1="0" x2={pos - TILT} y2="100" stroke="#ff5500" strokeWidth="10" strokeOpacity="0.25" vectorEffect="non-scaling-stroke" />
+            <line x1={pos + TILT} y1="0" x2={pos - TILT} y2="100" stroke="#ff7a2a" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+          </svg>
+        )}
         <div className="pointer-events-none absolute inset-y-0" style={{ left: `${pos}%` }} aria-hidden="true">
-          <div className="absolute inset-y-0 -ml-px w-0.5 bg-safety shadow-[0_0_18px_rgba(255,85,0,0.9)]" />
+          {!diagonal && <div className="absolute inset-y-0 -ml-px w-0.5 bg-safety shadow-[0_0_18px_rgba(255,85,0,0.9)]" />}
           <div
-            className={`absolute top-1/2 -ml-6 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-2 border-safety bg-carbon-900/90 text-safety shadow-xl backdrop-blur transition-transform ${dragging ? "scale-110" : "group-hover:scale-105"}`}
+            className={`absolute top-1/2 -ml-6 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-2 border-safety shadow-[0_0_28px_rgba(255,85,0,0.75)] backdrop-blur transition-transform ${diagonal ? "bg-safety text-carbon-900" : "bg-carbon-900/90 text-safety"} ${dragging ? "scale-110" : "group-hover:scale-105"}`}
           >
             <MoveHorizontal className="h-5 w-5" />
           </div>

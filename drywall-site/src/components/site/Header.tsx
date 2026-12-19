@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, Phone, X } from "lucide-react";
+import { ArrowRight, Menu, Phone, X } from "lucide-react";
 import { company, telHref } from "@/config/company";
 import { Logo } from "./Logo";
 import { NAV } from "./nav";
@@ -46,7 +46,7 @@ export function Header() {
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className={`rounded-lg px-2.5 py-2 text-[15px] font-medium whitespace-nowrap transition xl:px-3 ${isActive(item.href) ? "text-safety" : "text-carbon-200 hover:text-plaster"}`}
+                  className={`rounded-lg px-2 py-2 text-[14px] font-medium whitespace-nowrap transition xl:px-2.5 ${isActive(item.href) ? "text-safety" : "text-carbon-200 hover:text-plaster"}`}
                 >
                   {item.label}
                 </Link>
@@ -56,20 +56,21 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a href={telHref()} className="hidden items-center gap-2 rounded-lg px-3 py-2 text-[15px] font-semibold whitespace-nowrap text-plaster hover:text-safety 2xl:inline-flex">
+          <a href={telHref()} className="hidden items-center gap-1.5 rounded-lg px-2 py-2 text-sm whitespace-nowrap text-carbon-200 hover:text-plaster xl:inline-flex">
             <Phone className="h-4 w-4 text-safety" aria-hidden="true" />
-            {company.phone.display}
+            Call {company.phone.display}
           </a>
           <a
             href={telHref()}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-carbon-700 2xl:hidden"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-carbon-700 xl:hidden"
             aria-label={`Call ${company.phone.display}`}
           >
             <Phone className="h-5 w-5 text-safety" aria-hidden="true" />
           </a>
-          <Link href="/quote" className="btn-quote min-h-11 px-3.5 text-[15px] whitespace-nowrap sm:px-4">
+          <Link href="/quote" className="btn-quote min-h-11 gap-1.5 rounded-lg px-3.5 text-[15px] whitespace-nowrap sm:px-4">
             <span className="sm:hidden">Quote</span>
             <span className="hidden sm:inline">Get a Quote</span>
+            <ArrowRight className="hidden h-4 w-4 sm:block" aria-hidden="true" />
           </Link>
           <button
             type="button"

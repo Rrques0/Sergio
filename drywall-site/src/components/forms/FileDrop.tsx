@@ -69,12 +69,12 @@ export function FileDrop({
           setDragOver(false);
           add(e.dataTransfer.files);
         }}
-        className={`flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition ${
+        className={`flex min-h-32 cursor-pointer ${kind === "photo" ? "md:min-h-60" : ""} flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition ${
           dragOver ? "border-safety bg-safety/10" : "border-white/15 bg-carbon-900 hover:border-safety/60"
         }`}
       >
         <Icon className="h-8 w-8 text-safety" aria-hidden="true" />
-        <span className="font-display font-bold text-plaster">{kind === "photo" ? "Tap to add photos" : "Upload plans (PDF)"}</span>
+        <span className="font-display font-bold text-plaster">{kind === "photo" ? "Drop photos here — or tap to add" : "Upload plans (PDF)"}</span>
         <span className="text-sm text-carbon-300">
           {kind === "photo" ? `Up to ${rules.maxFiles} photos · close-up + whole wall helps` : `Up to ${rules.maxFiles} files · ${rules.maxMb} MB each`}
         </span>

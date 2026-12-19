@@ -3,7 +3,7 @@
 # No API routes, admin app or database: forms check required fields and show the
 # normal confirmation flow without sending anything.
 #
-#   sh scripts/build-preview.sh /sergio    # base path = repo name on GitHub Pages
+#   sh scripts/build-preview.sh /Sergio    # base path = repo name on GitHub Pages (same case)
 #   -> output in ./preview-out
 set -eu
 BASE="${1:-}"

@@ -62,7 +62,7 @@ After any change, redeploy and then check that `/api/health` returns 200.
 
 ## Concept preview on GitHub Pages (no server)
 
-`sh scripts/build-preview.sh /sergio` builds the public pages as static files into `preview-out/`
+`sh scripts/build-preview.sh /Sergio` (match the repo name's case) builds the public pages as static files into `preview-out/`
 (no API, admin or database; forms check required fields and show the confirmation page without
 sending anything; the preview is marked noindex). Publish by committing the contents of
 `preview-out/` to the root of the `gh-pages` branch. Repo Settings → Pages → Source: "Deploy from a

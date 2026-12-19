@@ -1,17 +1,23 @@
 import Link from "next/link";
 import { company, fullAddress, serviceArea, services, telHref } from "@/config/company";
+import { withBase } from "@/lib/site";
 import { NAV } from "./nav";
 
 /** Centered NAP footer with a live "dispatch status" bar. NAP must match the Google Business Profile exactly. */
 export function Footer() {
-  const name = company.name.replace(/\s*Drywall$/, "");
   return (
     <footer className="border-t border-white/8 bg-carbon-950 pb-28 md:pb-0">
       <div className="container-x py-14 text-center" itemScope itemType="https://schema.org/HomeAndConstructionBusiness">
-        <p className="font-display leading-tight font-bold" itemProp="name" content={company.name}>
-          <span className="block text-2xl text-plaster sm:text-3xl">{name}</span>
-          <span className="block text-2xl text-safety sm:text-3xl">Drywall</span>
-        </p>
+        <meta itemProp="name" content={company.name} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- static logo card; works unchanged in the static preview */}
+        <img
+          src={withBase(company.logoFullPath)}
+          alt={`${company.name} logo — ${company.slogan}`}
+          width={876}
+          height={840}
+          loading="lazy"
+          className="mx-auto h-40 w-auto rounded-2xl shadow-[0_0_40px_rgba(255,85,0,0.18)] sm:h-48"
+        />
         <p className="mx-auto mt-4 max-w-3xl text-[15px] text-carbon-200">
           <span itemProp="address">{fullAddress()}</span>
           <span className="mx-2 text-carbon-500" aria-hidden="true">

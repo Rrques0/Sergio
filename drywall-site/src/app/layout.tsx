@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Inter } from "next/font/google";
 import { company } from "@/config/company";
-import { siteUrl } from "@/lib/site";
+import { siteUrl, withBase } from "@/lib/site";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap", weight: ["500", "600", "700", "800", "900"] });
@@ -16,7 +16,8 @@ export const metadata: Metadata = {
   },
   description:
     "Family-run Tulsa drywall company. A construction manager runs every job: call back within 1 hour, quote within 24 hours, clean job sites. Repair, hang & finish, texture matching, remodels, and builder work.",
-  openGraph: { type: "website", siteName: company.name, locale: "en_US" },
+  openGraph: { type: "website", siteName: company.name, locale: "en_US", images: [{ url: company.logoFullPath, width: 876, height: 840, alt: `${company.name} logo` }] },
+  icons: { icon: [{ url: withBase("/brand/favicon-64.png"), sizes: "64x64" }, { url: withBase("/brand/icon-192.png"), sizes: "192x192" }], apple: withBase("/brand/apple-touch-icon.png") },
   formatDetection: { telephone: false },
 };
 

@@ -204,12 +204,12 @@ function Room({ progress, still }: SceneProps) {
 
 export default function RoomExplodeCanvas(props: SceneProps) {
   return (
-    <SceneCanvas active={props.active} still={props.still} camera={{ position: [7.6, 5.6, 7.8], fov: 36 }} lookAt={[0, 1.2, 0]} env={0.3}>
-      <ambientLight intensity={0.12} />
-      <directionalLight position={[-5, 7, 4]} intensity={1.15} color="#ffe9d2" />
+    <SceneCanvas active={props.active} still={props.still} camera={{ position: [7.6, 5.6, 7.8], fov: 36 }} lookAt={[0, 1.2, 0]} env={0.45}>
+      <ambientLight intensity={0.22} />
+      <directionalLight position={[-5, 7, 4]} intensity={1.7} color="#fff6ec" />
       <directionalLight position={[6, 2, -4]} intensity={1.4} color="#ff6a1a" />
-      <pointLight position={[0.2, 1.4, 0.6]} intensity={16} distance={6} color="#ff5500" />
-      <pointLight position={[3.5, 1.5, 3.5]} intensity={14} distance={9} color="#ff7a2a" />
+      <pointLight position={[0.2, 1.4, 0.6]} intensity={6} distance={5} color="#ff5500" />
+      <pointLight position={[3.5, 1.5, 3.5]} intensity={5} distance={8} color="#ff7a2a" />
       <Room {...props} />
     </SceneCanvas>
   );

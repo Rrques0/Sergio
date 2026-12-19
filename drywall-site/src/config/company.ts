@@ -9,9 +9,11 @@
 
 export const company = {
   /** Full brand name as it should appear everywhere (NAP must match Google Business Profile). */
-  name: "[COMPANY NAME] Drywall",
+  name: "The Drywall Guys",
   /** Short name used in the logo lock-up. */
-  shortName: "[COMPANY NAME]",
+  shortName: "The Drywall Guys",
+  /** Line from the logo. */
+  slogan: "Quality Work • Smooth Finish • Solid Results",
   tagline: "A Construction Manager Runs Every Job.",
   phone: {
     /** Shown on screen. Example format: (918) 555-0123 */
@@ -29,8 +31,9 @@ export const company = {
   },
   /** Business hours shown in the footer. Replace with real hours. */
   hours: ["[PLACEHOLDER HOURS]"],
-  /** Path under /public. Leave empty to use the built-in wordmark. */
-  logoPath: "",
+  /** Paths under /public. logoPath = the "DG" badge used in the header and as the app icon; logoFullPath = the full logo card. */
+  logoPath: "/brand/dg-badge.png",
+  logoFullPath: "/brand/logo-full.jpg",
   /** Downloadable Certificate of Insurance for builders (served from /public). */
   coiPath: "/docs/coi-placeholder.pdf",
   trustBar: ["Fully Insured", "Family-Run", "Tulsa-Based"],

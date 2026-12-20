@@ -25,7 +25,7 @@ export default function HomePage() {
       {/* ─────────── HERO: scroll-exploding room ─────────── */}
       <section id="hero" className="noise relative overflow-hidden border-b border-white/8">
         <div aria-hidden="true" className="pointer-events-none absolute top-1/4 right-0 h-[36rem] w-[36rem] rounded-full bg-safety/10 blur-3xl" />
-        <div className="container-x relative grid items-center gap-4 pt-8 pb-10 sm:pt-12 lg:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[0.95fr_1.05fr] lg:gap-6 lg:py-14">
+        <div className="container-x relative grid items-center gap-4 pt-8 pb-10 sm:pt-12 lg:min-h-[min(calc(100svh-4.5rem),46rem)] lg:grid-cols-[0.95fr_1.05fr] lg:gap-6 lg:py-14">
           <div className="max-w-xl">
             <h1 className="text-[2.6rem] leading-[1.02] font-bold sm:text-6xl lg:text-[4.1rem]">A Construction Manager Runs Every Job.</h1>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-carbon-200">

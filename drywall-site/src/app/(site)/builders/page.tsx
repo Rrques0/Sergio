@@ -4,7 +4,6 @@ import { withBase } from "@/lib/site";
 import { company, sampleReviews, telHref } from "@/config/company";
 import { BuilderPlanForm } from "@/components/forms/BuilderPlanForm";
 import { FinalCta } from "@/components/site/FinalCta";
-import { CtaPair } from "@/components/site/CtaButtons";
 import { BlueprintSvg } from "@/components/site/BlueprintSvg";
 import { ReviewStrip } from "@/components/site/ReviewStrip";
 import { BlueprintBuilding } from "@/components/three/BlueprintBuilding";
@@ -34,12 +33,8 @@ export default function BuildersPage() {
         <div aria-hidden="true" className="blueprint-grid absolute inset-0 opacity-50" />
         <div aria-hidden="true" className="pointer-events-none absolute top-1/3 left-1/2 h-[28rem] w-[46rem] -translate-x-1/2 rounded-full bg-[#2f6fd0]/15 blur-3xl" />
         <div className="container-x relative pt-10 pb-6 sm:pt-14">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-[2rem] leading-[1.08] font-bold sm:text-5xl">For Tulsa Builders &amp; GCs — Drywall Subcontracting</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-[#c9d6e3]">
-              Send plans, get a takeoff-based quote within {company.promises.quoteWithin}, and deal with one construction manager from hang to final walk.
-            </p>
-            <CtaPair className="mt-6 justify-center" quoteLabel="Send Us Your Plans" quoteHref="#plans" />
+          <div className="mx-auto max-w-5xl text-center">
+            <h1 className="text-[1.85rem] leading-[1.1] font-bold sm:text-4xl lg:text-[2.6rem]">For Tulsa Builders &amp; GCs — Drywall Subcontracting</h1>
           </div>
           <BlueprintBuilding scrollTarget="#bp-hero" className="mx-auto mt-2 aspect-[16/11] w-full max-w-5xl sm:aspect-[16/8]" />
         </div>

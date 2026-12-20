@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Inter } from "next/font/google";
+import { Inter, Saira_Semi_Condensed } from "next/font/google";
 import { company } from "@/config/company";
 import { siteUrl, withBase } from "@/lib/site";
 import "./globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap", weight: ["500", "600", "700", "800", "900"] });
+// Squared, semi-condensed display face to match the concept mockups.
+const display = Saira_Semi_Condensed({ subsets: ["latin"], variable: "--font-display-face", display: "swap", weight: ["500", "600", "700", "800", "900"] });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${inter.variable}`}>
+    <html lang="en" className={`${display.variable} ${inter.variable}`}>
       <body>{children}</body>
     </html>
   );

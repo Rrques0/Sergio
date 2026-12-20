@@ -6,7 +6,7 @@ import { NAV } from "./nav";
 /** Centered NAP footer with a live "dispatch status" bar. NAP must match the Google Business Profile exactly. */
 export function Footer() {
   return (
-    <footer className="border-t border-white/8 bg-carbon-950 pb-28 md:pb-0">
+    <footer id="site-footer" className="border-t border-white/8 bg-carbon-950 pb-28 md:pb-0">
       <div className="container-x py-14 text-center" itemScope itemType="https://schema.org/HomeAndConstructionBusiness">
         <meta itemProp="name" content={company.name} />
         {/* eslint-disable-next-line @next/next/no-img-element -- static logo card; works unchanged in the static preview */}

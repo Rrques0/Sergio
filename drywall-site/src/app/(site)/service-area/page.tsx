@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { serviceArea } from "@/config/company";
 import { FinalCta } from "@/components/site/FinalCta";
-import { CtaPair } from "@/components/site/CtaButtons";
 import { HouseModel } from "@/components/three/HouseModel";
 import { Reveal } from "@/components/site/Reveal";
 import { Section, SectionHeading } from "@/components/site/Section";
@@ -21,11 +20,7 @@ export default function ServiceAreaPage() {
       <section className="noise relative overflow-hidden border-b border-white/8">
         <div className="container-x relative pt-10 pb-16 sm:pt-14">
           <div className="mx-auto mb-8 max-w-3xl text-center">
-            <h1 className="text-[2.1rem] leading-[1.06] font-bold sm:text-5xl">Our Service Area — Tulsa Metro Coverage</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-lg text-carbon-200">
-              Based in Tulsa and working in {serviceArea.map((c) => c.name).join(", ")}. Same call-back promise and the same construction manager in every city.
-            </p>
-            <CtaPair className="mt-6 justify-center" quoteLabel="Get a Quote" />
+            <h1 className="text-[1.85rem] leading-[1.1] font-bold sm:text-4xl lg:text-[2.6rem]">Our Service Area — Tulsa Metro Coverage</h1>
           </div>
           <ServiceAreaMap illustration={<HouseModel className="aspect-[4/3] w-full" />} />
         </div>

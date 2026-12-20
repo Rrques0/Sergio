@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { ClipboardList, Eye, Hammer, Layers, SprayCan, Wrench } from "lucide-react";
 import { company } from "@/config/company";
 import { FinalCta } from "@/components/site/FinalCta";
-import { CtaPair } from "@/components/site/CtaButtons";
 import { PortraitPlaceholder } from "@/components/site/PortraitPlaceholder";
 import { Reveal } from "@/components/site/Reveal";
 import { Section, SectionHeading } from "@/components/site/Section";
@@ -33,10 +32,9 @@ export default function AboutPage() {
     <>
       <section className="noise relative overflow-hidden border-b border-white/8">
         <div className="container-x relative pt-10 pb-16 sm:pt-14">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-[2.1rem] leading-[1.06] font-bold sm:text-5xl">Family-Run Drywall Specialists in Tulsa</h1>
+          <div className="mx-auto max-w-5xl text-center">
+            <h1 className="text-[1.85rem] leading-[1.1] font-bold sm:text-4xl lg:text-[2.6rem]">Family-Run Drywall Specialists in Tulsa</h1>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-carbon-200">Three partners, one family — and a construction manager on every job.</p>
-            <CtaPair className="mt-6 justify-center" quoteLabel="Get a Quote" />
           </div>
 
           <ul className="mx-auto mt-12 grid max-w-5xl gap-5 sm:grid-cols-3">

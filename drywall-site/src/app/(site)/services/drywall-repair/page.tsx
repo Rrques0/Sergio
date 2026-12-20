@@ -39,34 +39,31 @@ const PROCESS = [
 export default function DrywallRepairPage() {
   return (
     <>
-      {/* ─────────── HERO: liquid patch ─────────── */}
+      {/* ─────────── HERO: liquid patch (scene only, like the mockup) ─────────── */}
       <section className="relative isolate overflow-hidden border-b border-white/8 bg-carbon-800">
-        <MuddingHero className="h-[72svh] min-h-[30rem] w-full lg:h-[74svh]" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-carbon-900 via-carbon-900/55 to-transparent lg:bg-gradient-to-r lg:from-carbon-900/92 lg:via-carbon-900/40 lg:to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 lg:inset-y-0 lg:flex lg:items-center">
-          <div className="container-x pb-8 lg:pb-0">
-            <div className="max-w-xl">
-              <p className="mb-3 text-sm font-semibold text-safety">Drywall Repair · Tulsa Metro</p>
-              <h1 className="text-[2.2rem] leading-[1.04] font-bold sm:text-5xl lg:text-6xl">Drywall repair that disappears under paint.</h1>
-              <p className="mt-4 hidden max-w-lg text-lg leading-relaxed text-carbon-200 sm:block">{service.intro}</p>
-              <CtaPair quoteLabel="Get a Repair Quote" quoteHref={`/quote?type=${service.type}`} className="mt-6" />
-              <p className="mt-4 flex items-center gap-2 text-[15px] text-carbon-200">
-                <Droplets className="h-5 w-5 text-safety" aria-hidden="true" />
-                Active leak or soaked ceiling?{" "}
-                <a href={telHref()} className="font-bold text-safety underline underline-offset-4">
-                  Call now
-                </a>
-              </p>
-            </div>
-          </div>
-        </div>
+        <MuddingHero className="aspect-[4/3] max-h-[70svh] w-full sm:aspect-[16/7]" />
       </section>
 
       {/* ─────────── REPAIR & TEXTURE CARDS ─────────── */}
       <Section labelledBy="types-title">
-        <h2 id="types-title" className="mb-7 text-2xl font-bold sm:text-3xl">
-          Drywall Repair &amp; Texture Matching
-        </h2>
+        <div className="mb-8 grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+          <div>
+            <h1 id="types-title" className="text-3xl leading-tight font-bold sm:text-4xl">
+              Drywall Repair &amp; Texture Matching
+            </h1>
+            <p className="mt-3 max-w-2xl text-carbon-200 sm:text-lg">{service.intro}</p>
+          </div>
+          <div className="lg:justify-self-end">
+            <CtaPair quoteLabel="Get a Repair Quote" quoteHref={`/quote?type=${service.type}`} />
+            <p className="mt-3 flex items-center gap-2 text-[15px] text-carbon-200">
+              <Droplets className="h-5 w-5 text-safety" aria-hidden="true" />
+              Active leak or soaked ceiling?{" "}
+              <a href={telHref()} className="font-bold text-safety underline underline-offset-4">
+                Call now
+              </a>
+            </p>
+          </div>
+        </div>
         <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {REPAIR_TYPES.map((t, i) => (
             <Reveal as="li" key={t.title} delay={i * 70}>

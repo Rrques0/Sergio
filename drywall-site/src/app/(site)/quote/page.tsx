@@ -18,7 +18,7 @@ export default function QuotePage() {
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/2 h-[30rem] w-[40rem] -translate-x-1/2 rounded-full bg-safety/10 blur-3xl" />
       <div className="container-x relative py-8 sm:py-14 lg:py-16">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="text-[2rem] leading-[1.05] font-bold sm:text-5xl">
+          <h1 className="text-[1.85rem] leading-[1.1] font-bold sm:text-4xl lg:text-[2.6rem]">
             Get Your Quote <span className="text-safety">
               <span className="whitespace-nowrap">(24-Hour</span> Turnaround)
             </span>

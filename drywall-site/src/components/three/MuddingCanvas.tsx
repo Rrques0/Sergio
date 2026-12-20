@@ -2,6 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import type { SceneProps } from "./LazyScene";
 import { SceneCanvas } from "./SceneCanvas";
@@ -62,12 +63,12 @@ const mudFragment = /* glsl */ `
     float ragged = (fbm(uv * vec2(18.0, 6.0)) - 0.5) * mix(0.03, 0.02, side);
     float band = smoothstep(half_ + 0.01, half_ - 0.006, abs(uv.y - y) + ragged);
     // Rounded start of the stroke.
-    band *= smoothstep(0.26, 0.33, uv.x + (fbm(uv * 7.0) - 0.5) * 0.05);
+    band *= smoothstep(0.14, 0.21, uv.x + (fbm(uv * 7.0) - 0.5) * 0.05);
     // Drips hanging off the bottom edge.
     float drips = 0.0;
     for (int i = 0; i < 3; i++) {
       float fi = float(i);
-      float dx = 0.4 + fi * 0.14 + 0.03 * sin(fi * 7.1);
+      float dx = 0.27 + fi * 0.13 + 0.03 * sin(fi * 7.1);
       float len = 0.05 + 0.08 * fract(sin(fi * 12.9) * 43758.5);
       float top = bandY(dx) - 0.11;
       float t = clamp((top - uv.y) / len, 0.0, 1.0);
@@ -102,13 +103,49 @@ function bandY(x: number) {
   return 0.5 + 0.07 * Math.sin(x * 5.0 + 0.6) + 0.03 * Math.sin(x * 13.0);
 }
 
+const glove = new THREE.MeshStandardMaterial({ color: "#4a4e55", roughness: 0.88 });
+const gloveCuff = new THREE.MeshStandardMaterial({ color: "#ff5a0a", roughness: 0.6 });
+const sleeve = new THREE.MeshStandardMaterial({ color: "#1f2226", roughness: 0.95 });
+
+/** A gloved work hand in a fist around the knife handle (knife-local frame: handle runs along +y from 1.05 to 2.15). */
+function GlovedGrip() {
+  return (
+    <group>
+      {/* back of the hand / palm behind the handle */}
+      <RoundedBox args={[0.5, 0.86, 0.34]} radius={0.15} smoothness={4} material={glove} position={[0.0, 1.66, -0.2]} />
+      {/* four fingers curled tight around the front of the handle */}
+      {[0, 1, 2, 3].map((i) => (
+        <group key={i} position={[0, 1.36 + i * 0.185, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <mesh material={glove} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.2 - i * 0.008, 0.102 - i * 0.006, 12, 28, 4.1]} />
+          </mesh>
+        </group>
+      ))}
+      {/* thumb pressed along the top of the handle */}
+      <mesh material={glove} position={[0.21, 1.42, 0.06]} rotation={[0.1, 0, -0.12]}>
+        <capsuleGeometry args={[0.095, 0.42, 8, 14]} />
+      </mesh>
+      {/* wrist cuff with a thin orange band, forearm running off-frame */}
+      <mesh material={glove} position={[0.0, 2.25, -0.2]} rotation={[0.18, 0, 0]}>
+        <cylinderGeometry args={[0.3, 0.28, 0.4, 24]} />
+      </mesh>
+      <mesh material={gloveCuff} position={[0.0, 2.3, -0.21]} rotation={[0.18 + Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.292, 0.016, 8, 32]} />
+      </mesh>
+      <mesh material={sleeve} position={[0.0, 3.1, -0.36]} rotation={[0.18, 0, 0]}>
+        <cylinderGeometry args={[0.34, 0.3, 1.4, 24]} />
+      </mesh>
+    </group>
+  );
+}
+
 function Scene({ still, progress }: SceneProps) {
   const mud = useMemo(
     () =>
       new THREE.ShaderMaterial({
         vertexShader: vertex,
         fragmentShader: mudFragment,
-        uniforms: { uReveal: { value: still ? 0.78 : 0.3 }, uFade: { value: 1 } },
+        uniforms: { uReveal: { value: still ? 0.64 : 0.2 }, uFade: { value: 1 } },
         transparent: true,
         depthWrite: false,
       }),
@@ -121,13 +158,13 @@ function Scene({ still, progress }: SceneProps) {
 
   useFrame((state, delta) => {
     const uniforms = mud.uniforms as { uReveal: { value: number }; uFade: { value: number } };
-    let reveal = 0.78;
+    let reveal = 0.64;
     let fade = 1;
     if (!still) {
       t0.current += delta;
       const cycle = 6.5;
       const t = t0.current % cycle;
-      reveal = 0.3 + THREE.MathUtils.smoothstep(t, 0.3, 4.2) * 0.5;
+      reveal = 0.2 + THREE.MathUtils.smoothstep(t, 0.3, 4.2) * 0.46;
       fade = t > 5.6 ? 1 - (t - 5.6) / 0.9 : 1;
     }
     uniforms.uReveal.value = reveal;
@@ -155,6 +192,7 @@ function Scene({ still, progress }: SceneProps) {
       </mesh>
       <group ref={knife} scale={1.05}>
         <TapingKnife />
+        <GlovedGrip />
       </group>
     </group>
   );

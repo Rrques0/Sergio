@@ -67,3 +67,7 @@ After any change, redeploy and then check that `/api/health` returns 200.
 sending anything; the preview is marked noindex). Publish by committing the contents of
 `preview-out/` to the root of the `gh-pages` branch. Repo Settings → Pages → Source: "Deploy from a
 branch", `gh-pages` / `(root)`. URL: `https://<owner>.github.io/<repo>/`.
+
+Concept board (the ten-panel mockup layout built from live screenshots): serve `preview-out/`
+at its base path (e.g. `cd <dir containing a Sergio -> preview-out link> && python3 -m http.server 3300`),
+then `node scripts/build-showcase.cjs http://127.0.0.1:3300/Sergio`. It writes `preview-out/showcase/`.

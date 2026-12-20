@@ -22,18 +22,17 @@ export default function FinishLevelsPage() {
       <section id="stack" className="noise relative overflow-hidden border-b border-white/8">
         <div aria-hidden="true" className="pointer-events-none absolute top-1/3 left-1/2 h-[30rem] w-[44rem] -translate-x-1/2 rounded-full bg-safety/8 blur-3xl" />
         <div className="container-x relative pt-10 pb-12 sm:pt-14">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-[2.1rem] leading-[1.06] font-bold sm:text-5xl">Drywall Finish Levels (GA-214 Standard)</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-carbon-200">
-              “Smooth walls” means different things to different crews. GA-214 defines six levels of finish — we agree on one in writing before we start.
-            </p>
-            <CtaPair className="mt-6 justify-center" quoteLabel="Ask which level you need" />
+          <div className="mx-auto max-w-5xl text-center">
+            <h1 className="text-[1.85rem] leading-[1.1] font-bold sm:text-4xl lg:text-[2.6rem]">Drywall Finish Levels (GA-214 Standard)</h1>
           </div>
           <FinishStack scrollTarget="#stack" className="mx-auto mt-4 aspect-[16/10] w-full max-w-5xl sm:aspect-[16/8]" />
 
           <div className="mx-auto mt-2 max-w-5xl">
             <FinishTable />
             <p className="mt-3 text-center text-sm text-carbon-400">Hover a row to lift that level out of the wall. Relative price compares finishing labor on the same job.</p>
+            <p className="mx-auto mt-6 max-w-2xl text-center text-base leading-relaxed text-carbon-200">
+              “Smooth walls” means different things to different crews. GA-214 defines six levels of finish — we agree on one in writing before we start.
+            </p>
           </div>
         </div>
       </section>

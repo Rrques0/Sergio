@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { Sun } from "lucide-react";
 import { CtaPair } from "@/components/site/CtaButtons";
 import { FinalCta } from "@/components/site/FinalCta";
-import { FinishTable } from "@/components/site/FinishTable";
+import { FinishLevels } from "@/components/levels/FinishLevels";
+import { RakingLight } from "@/components/levels/RakingLight";
 import { Reveal } from "@/components/site/Reveal";
 import { Section, SectionHeading } from "@/components/site/Section";
-import { FinishLevelSimulator } from "@/components/three/FinishLevelSimulator";
-import { FinishStack } from "@/components/three/FinishStack";
 
 export const metadata: Metadata = {
   title: "Drywall Finish Levels Explained (GA-214 Levels 0–5)",
@@ -25,11 +24,9 @@ export default function FinishLevelsPage() {
           <div className="mx-auto max-w-5xl text-center">
             <h1 className="text-[1.85rem] leading-[1.1] font-bold sm:text-4xl lg:text-[2.6rem]">Drywall Finish Levels (GA-214 Standard)</h1>
           </div>
-          <FinishStack scrollTarget="#stack" className="mx-auto mt-4 aspect-[16/10] w-full max-w-5xl sm:aspect-[16/8]" />
-
-          <div className="mx-auto mt-2 max-w-5xl">
-            <FinishTable />
-            <p className="mt-3 text-center text-sm text-carbon-400">Hover a row to lift that level out of the wall. Relative price compares finishing labor on the same job.</p>
+          <div className="mx-auto max-w-5xl">
+            <FinishLevels />
+            <p className="mt-3 text-center text-sm text-carbon-400">Point at a row, or tap a board, to pull that level out of the wall. Relative price compares finishing labor on the same job.</p>
             <p className="mx-auto mt-6 max-w-2xl text-center text-base leading-relaxed text-carbon-200">
               “Smooth walls” means different things to different crews. GA-214 defines six levels of finish — we agree on one in writing before we start.
             </p>
@@ -43,9 +40,9 @@ export default function FinishLevelsPage() {
           id="sim-title"
           eyebrow="Interactive lighting"
           title="Drag the light to “raking” and inspect the texture."
-          intro="Raking light is the low, side-on sunlight from a window. Switch to glossy paint and watch what Level 4 can't hide."
+          intro="Raking light is the low, side-on sunlight from a window. Switch to glossy paint and watch what Level 4 can't hide. This is a computer model built to typical dimensions, not a photo."
         />
-        <FinishLevelSimulator />
+        <RakingLight />
       </Section>
 
       <Section labelledBy="raking-title">

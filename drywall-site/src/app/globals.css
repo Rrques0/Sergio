@@ -225,3 +225,36 @@ html.lenis body {
   mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 91%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
   mask-composite: intersect;
 }
+
+/* Exploded wall: layers slide out along the pull-apart direction. */
+.stack-layer {
+  transform: translate3d(calc(var(--i) * var(--open) * var(--dx)), calc(var(--i) * var(--open) * var(--dy)), 0);
+  filter: drop-shadow(-0.5rem 0.35rem 0.5rem rgb(0 0 0 / 0.45));
+  transition: transform 1.3s cubic-bezier(0.2, 0.85, 0.2, 1), opacity 0.35s, filter 0.35s;
+  transition-delay: calc((6 - var(--i)) * 45ms);
+  will-change: transform;
+}
+.stack-layer[data-on],
+.stack-layer[data-off] {
+  transition-duration: 0.45s;
+  transition-delay: 0s;
+}
+.stack-layer[data-on] {
+  z-index: 2;
+  transform: translate3d(calc(var(--i) * var(--open) * var(--dx)), calc(var(--i) * var(--open) * var(--dy) - 3%), 0) scale(1.06);
+}
+.stack-layer[data-off] {
+  opacity: 0.28;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-layer {
+    transition: none;
+  }
+}
+
+/* A still picture stands in until its live scene is ready. When the scene opens on an empty lot, keep the finished picture out of sight. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .scene-still[data-wait] {
+    opacity: 0;
+  }
+}

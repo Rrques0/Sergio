@@ -5,15 +5,24 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { ArrowRight, Hand, RotateCcw, Sparkles } from "lucide-react";
 import { useInView } from "@/components/hooks/useInView";
 import { useReducedMotion } from "@/components/hooks/useReducedMotion";
+import { useScene, type Pace } from "@/components/hooks/useScene";
 import { withBase } from "@/lib/site";
 import type { MudEngine } from "./engine";
 
-const load = (name: string) =>
+const picture = (name: string) =>
   new Promise<HTMLImageElement>((ok, no) => {
     const img = new Image();
     img.onload = () => ok(img);
     img.onerror = () => no(new Error(name));
     img.src = withBase(`/img/mud/${name}.webp`);
+  });
+
+/** Lets the page finish its own work first. */
+const idle = () =>
+  new Promise<void>((ok) => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(() => ok(), { timeout: 1800 });
+    else window.setTimeout(ok, 600);
   });
 
 /**
@@ -24,102 +33,29 @@ const load = (name: string) =>
 export function MudWall({ className = "", quoteHref }: { className?: string; quoteHref: string }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const engine = useRef<MudEngine | null>(null);
-  const wake = useRef<() => void>(() => {});
   const still = useReducedMotion();
   const seen = useInView(box, { rootMargin: "0px" });
-  const near = useInView(box, { rootMargin: "200px", once: true });
-  const shown = useRef(false);
-  const [live, setLive] = useState(false);
   const [touched, setTouched] = useState(false);
   const [covered, setCovered] = useState(0);
   const [helping, setHelping] = useState(false);
   const done = covered >= 95;
 
-  useEffect(() => {
-    shown.current = seen;
-    if (seen) wake.current();
-  }, [seen]);
-
-  useEffect(() => {
-    if (still || !near) return;
-    const el = canvas.current!;
-    let gone = false;
-    let id = 0;
-    let clean = () => {};
-    const start = async () => {
-      const mod = await import("./engine");
-      if (gone || !mod.mudSupported()) return;
-      const [wall, height, hand, sleeve] = await Promise.all(["wall", "height", "hand", "sleeve"].map(load));
-      if (gone) return;
-      const e = new mod.MudEngine(el, { wall: wall!, height: height!, hand: hand!, sleeve: sleeve! });
-      engine.current = e;
-      let scale = Math.min(window.devicePixelRatio || 1, 1.5);
-      const fit = () => {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0) e.resize(r.width, r.height, scale);
-      };
-      fit();
-      let last = 0;
-      let slow = 0;
-      let frames = 0;
-      const tick = (now: number) => {
-        id = 0;
-        const gap = last ? now - last : 16;
-        last = now;
-        const more = e.update(Math.min(gap, 50) / 1000);
-        e.draw();
-        setCovered(Math.min(100, Math.round((e.covered / 0.97) * 100)));
-        setHelping(e.busy);
-        // weak graphics chip: draw fewer pixels rather than stutter
-        frames++;
-        slow = gap > 30 && gap < 400 ? slow + 1 : Math.max(0, slow - 0.5);
-        if (frames > 12 && slow > 10 && scale > 0.7) {
-          scale = Math.max(0.7, scale * 0.75);
-          e.steps = 8;
-          slow = 0;
-          fit();
-        }
-        if (more && shown.current) id = requestAnimationFrame(tick);
-        else last = 0;
-      };
-      wake.current = () => {
-        if (!id && !gone) id = requestAnimationFrame(tick);
-      };
-      const ro = new ResizeObserver(() => {
-        fit();
-        wake.current();
-      });
-      ro.observe(el);
-      const lost = (ev: Event) => {
-        ev.preventDefault();
-        cancelAnimationFrame(id);
-        gone = true;
-        setLive(false);
-      };
-      el.addEventListener("webglcontextlost", lost);
-      clean = () => {
-        ro.disconnect();
-        el.removeEventListener("webglcontextlost", lost);
-        e.dispose();
-      };
-      e.draw();
-      setLive(true);
-      wake.current();
-    };
-    const go = () => void start().catch(() => setLive(false)); // the still stays up
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    const wait = w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 1800 }) : window.setTimeout(go, 600);
-    return () => {
-      gone = true;
-      if (w.cancelIdleCallback) w.cancelIdleCallback(wait);
-      else window.clearTimeout(wait);
-      cancelAnimationFrame(id);
-      clean();
-      engine.current = null;
-      wake.current = () => {};
-    };
-  }, [still, near]);
+  const load = useCallback(async (el: HTMLCanvasElement) => {
+    await idle();
+    const mod = await import("./engine");
+    if (!mod.mudSupported()) return null;
+    const [wall, height, hand, sleeve] = await Promise.all(["wall", "height", "hand", "sleeve"].map(picture));
+    return new mod.MudEngine(el, { wall: wall!, height: height!, hand: hand!, sleeve: sleeve! });
+  }, []);
+  const step = (e: MudEngine, dt: number): Pace => {
+    const more = e.update(Math.min(dt, 0.05));
+    e.draw();
+    setCovered(Math.min(100, Math.round((e.covered / 0.97) * 100)));
+    setHelping(e.busy);
+    return more ? "fast" : "stop";
+  };
+  const { state, engine, wake } = useScene({ box, canvas, load, step, off: still, margin: "200px" });
+  const live = state === "live";
 
   // one pull on its own, so people see the wall is alive
   useEffect(() => {
@@ -129,15 +65,18 @@ export function MudWall({ className = "", quoteHref }: { className?: string; quo
       wake.current();
     }, 1300);
     return () => window.clearTimeout(t);
-  }, [live, touched, seen]);
+  }, [live, touched, seen, engine, wake]);
 
-  const act = useCallback((fn: (e: MudEngine) => void) => {
-    const e = engine.current;
-    if (!e) return;
-    setTouched(true);
-    fn(e);
-    wake.current();
-  }, []);
+  const act = useCallback(
+    (fn: (e: MudEngine) => void) => {
+      const e = engine.current;
+      if (!e) return;
+      setTouched(true);
+      fn(e);
+      wake.current();
+    },
+    [engine, wake],
+  );
 
   const press = (ev: PointerEvent<HTMLCanvasElement>) => {
     if (ev.button !== 0) return;
@@ -161,7 +100,6 @@ export function MudWall({ className = "", quoteHref }: { className?: string; quo
     <div ref={box} className={`group/mud relative isolate overflow-hidden ${className}`}>
       <picture>
         <source media="(max-width: 639px)" srcSet={withBase("/img/mud/poster-phone.webp")} />
-        { }
         <img
           src={withBase("/img/mud/poster.webp")}
           alt="3D rendering of a gloved hand pulling joint compound over a taped drywall seam with a 6-inch knife"

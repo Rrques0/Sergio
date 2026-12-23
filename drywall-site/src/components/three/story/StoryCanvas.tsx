@@ -356,7 +356,8 @@ function World({ quality }: { quality: Quality }) {
       if (story.get().selected) return story.select(null);
       const h = cast(e);
       if (!h) return;
-      story.select(h.part, h.pc ? { node: h.pc.obj.name } : { instance: h.i, node: h.screws!.wall });
+      // a dab over a screw belongs to its coat: bring out the coat strip, not the loose dabs
+      story.select(h.part, h.pc ? { node: h.pc.obj.userData.sub ? undefined : h.pc.obj.name } : { instance: h.i, node: h.screws!.wall });
     };
     const cancel = () => {
       down = null;

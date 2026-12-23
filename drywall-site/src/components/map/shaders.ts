@@ -5,10 +5,6 @@ float hash(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
 float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 `;
 
-export const FULL_VS = `#version 300 es
-precision highp float; out vec2 v;
-void main(){ v = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(v * 2.0 - 1.0, 0.0, 1.0); }`;
-
 /** How much of a spot is left after the haze: the metro fades into the page at its edges and toward the horizon. */
 const HAZE = `
 uniform vec3 uEye; uniform float uDist; uniform vec2 uMid;
@@ -110,13 +106,6 @@ void main(){
   o = vec4(mix(vec3(0.0), c, haze(p.xy)), 1.0);
 }`;
 
-export const DOWN_FS = `${HEAD}
-in vec2 v; out vec4 o; uniform sampler2D uPic; uniform vec2 uT; uniform float uFirst;
-void main(){ vec3 a = texture(uPic, v + uT * vec2(-0.5, -0.5)).rgb, b = texture(uPic, v + uT * vec2(0.5, -0.5)).rgb, c = texture(uPic, v + uT * vec2(-0.5, 0.5)).rgb, d = texture(uPic, v + uT * vec2(0.5, 0.5)).rgb; vec3 e = (a + b + c + d) * 0.25;
-  if (uFirst > 0.5) { float l = max(e.r, max(e.g, e.b)); e *= max(0.0, l - 0.16) / max(l, 1e-4); e = min(e, vec3(3.0)); } o = vec4(e, 1.0); }`;
-export const UP_FS = `${HEAD}
-in vec2 v; out vec4 o; uniform sampler2D uPic; uniform vec2 uT; uniform float uGain;
-void main(){ vec3 c = texture(uPic, v).rgb * 4.0; for (int i = 0; i < 4; i++) { vec2 k = vec2(i & 1, i >> 1) * 2.0 - 1.0; c += texture(uPic, v + uT * k).rgb; c += texture(uPic, v + uT * (i < 2 ? vec2(k.x, 0.0) : vec2(0.0, k.x))).rgb * 2.0; } o = vec4(c / 16.0 * uGain, 1.0); }`;
 export const FINAL_FS = `${HEAD}
 in vec2 v; out vec4 o; uniform sampler2D uPic, uGlow; uniform vec3 uPage; uniform float uBloom, uTime;
 vec3 enc(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }

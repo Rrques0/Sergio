@@ -1,4 +1,4 @@
-# [COMPANY NAME] Drywall — public site + operations app
+# The Drywall Guys — public site + operations app
 
 A mobile-first marketing site for a family-run Tulsa drywall company, with an internal operations app at `/admin`. The admin app includes:
 
@@ -8,7 +8,7 @@ A mobile-first marketing site for a family-run Tulsa drywall company, with an in
 - Google review texts
 - weekly KPIs
 
-**Stack:** Next.js 15 (App Router, standalone), strict TypeScript, Tailwind v4, Three.js / React Three Fiber, GSAP + Lenis, Prisma + PostgreSQL, Zod.
+**Stack:** Next.js 15 (App Router, standalone), strict TypeScript, Tailwind v4, Three.js / React Three Fiber and hand-written WebGL2, GSAP + Lenis, Prisma + PostgreSQL, Zod.
 
 ## Local development
 
@@ -42,15 +42,16 @@ npm run build
 | API routes, each Zod-validated | `src/app/api/` |
 | Quote math (tested) | `src/lib/pricing.ts` |
 | Upload rules (magic-byte checked, private) | `src/lib/storage.ts` |
-| 3D hero and finish-level simulator | `src/components/three/` |
+| 3D wall on the home page | `src/components/three/` |
+| Live mud wall, finish levels, framing and night map | `src/components/{mud,levels,frame,map}/` |
+| How every render and 3D model is made | `pipeline/README.md` |
 
 ## Before launch
 
 Every `[PLACEHOLDER]` is listed on the admin dashboard's launch checklist. Replace them in `src/config/company.ts`:
 
 - the phone (`e164` turns on the click-to-call buttons)
-- the address
-- the logo
+- the email, address and hours
 - Dad's and Uncle's names
 
 Then:

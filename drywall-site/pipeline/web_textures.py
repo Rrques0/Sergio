@@ -11,7 +11,6 @@ T = {
     "batt_col": (512, 256, 60), "batt_nrm": (512, 256, 66), "plastic_nrm": (256, 128, 70), "brushed_nrm": (512, 256, 70), "brushed_rgh": (512, 256, 60),
     "galv_col": (256, 256, 60), "galv_rgh": (256, 256, 60), "label_col": (1024, 1024, 78), "ruler_col": (2048, 2048, 74), "tapeside_col": (256, 256, 66),
     "leather_col": (1024, 512, 70), "leather_nrm": (1024, 512, 70), "leather_rgh": (512, 256, 60), "knit_col": (512, 256, 66), "knit_nrm": (512, 256, 70),
-    "peel_nrm": (1024, 512, 74), "knock_nrm": (1024, 512, 74), "trowel_nrm": (1024, 512, 74),
 }
 os.makedirs(os.path.join(DST, "s"), exist_ok=True)
 tot = [0, 0]

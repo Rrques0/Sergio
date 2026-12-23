@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ZoomOut } from "lucide-react";
-import { useInView } from "@/components/hooks/useInView";
 import { useReducedMotion } from "@/components/hooks/useReducedMotion";
+import { useScene, type Pace } from "@/components/hooks/useScene";
 import { withBase } from "@/lib/site";
 import { camera, cities, overview, project } from "./camera";
 import type { MapEngine } from "./engine";
@@ -23,112 +23,32 @@ export function NightMap({ active, onSelect, className = "" }: { active: string;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<(HTMLButtonElement | null)[]>([]);
-  const engine = useRef<MapEngine | null>(null);
-  const wake = useRef<() => void>(() => {});
   const pull = useRef<{ x: number; id: number; from: number } | null>(null);
   const nudge = useRef(0);
   const first = useRef(active);
   const still = useReducedMotion();
-  const seen = useInView(box, { rootMargin: "0px" });
-  const near = useInView(box, { rootMargin: "250px", once: true });
-  const shown = useRef(false);
-  const [live, setLive] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
 
-  useEffect(() => {
-    shown.current = seen;
-    if (seen) wake.current();
-  }, [seen]);
-
-  useEffect(() => {
-    if (still || !near) return;
-    const el = canvas.current!;
-    const tags = labels.current;
-    let gone = false;
-    let id = 0;
-    let clean = () => {};
-    const start = async () => {
-      const mod = await import("./engine");
-      if (gone || !mod.mapSupported()) return;
-      const pack = await mod.loadPack(withBase("/map/tulsa.bin.gz"));
-      if (gone) return;
-      const e = new mod.MapEngine(el, pack, first.current);
-      engine.current = e;
-      let scale = Math.min(window.devicePixelRatio || 1, 1.5);
-      const fit = () => {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0) e.resize(r.width, r.height, scale);
-      };
-      const paint = () => {
-        const at = e.draw();
-        cities.forEach((c, i) => {
-          const [x, y, w] = at(c.at[0], c.at[1]);
-          const tag = tags[i];
-          if (!tag) return;
-          tag.style.left = `${(x * 100).toFixed(2)}%`;
-          tag.style.top = `${(y * 100).toFixed(2)}%`;
-          tag.style.visibility = w > 0 && x > 0.05 && x < 0.95 && y > 0.04 && y < 0.93 ? "visible" : "hidden";
-        });
-      };
-      fit();
-      paint();
-      let last = 0;
-      let slow = 0;
-      let frames = 0;
-      const tick = (now: number) => {
-        id = shown.current ? requestAnimationFrame(tick) : 0;
-        const gap = last ? now - last : 16;
-        // only traffic is moving: half the frames are plenty
-        if (!e.moving && !pull.current && last && gap < 24) return;
-        last = id ? now : 0;
-        e.update(Math.min(gap, 100) / 1000);
-        paint();
-        frames++;
-        slow = gap > 45 && gap < 500 ? slow + 1 : Math.max(0, slow - 0.5);
-        if (frames > 10 && slow > 8 && scale > 0.75) {
-          scale = Math.max(0.75, scale * 0.75); // weak graphics chip: fewer pixels rather than stutter
-          slow = 0;
-          fit();
-        }
-      };
-      wake.current = () => {
-        if (!id && !gone) id = requestAnimationFrame(tick);
-      };
-      const ro = new ResizeObserver(() => {
-        fit();
-        wake.current();
-      });
-      ro.observe(el);
-      const lost = (ev: Event) => {
-        ev.preventDefault();
-        cancelAnimationFrame(id);
-        gone = true;
-        setLive(false);
-      };
-      el.addEventListener("webglcontextlost", lost);
-      clean = () => {
-        ro.disconnect();
-        el.removeEventListener("webglcontextlost", lost);
-        e.dispose();
-      };
-      setLive(true);
-      wake.current();
-    };
-    void start().catch(() => setLive(false)); // the picture stays up
-    return () => {
-      gone = true;
-      cancelAnimationFrame(id);
-      clean();
-      engine.current = null;
-      wake.current = () => {};
-    };
-  }, [still, near]);
-
-  // labels go back to their printed spots when the live map is off
-  useEffect(() => {
-    if (live) return;
-    for (const tag of labels.current) tag?.removeAttribute("data-live");
-  }, [live]);
+  const load = useCallback(async (el: HTMLCanvasElement) => {
+    const mod = await import("./engine");
+    if (!mod.mapSupported()) return null;
+    return new mod.MapEngine(el, await mod.loadPack(withBase("/map/tulsa.bin.gz")), first.current);
+  }, []);
+  const step = (e: MapEngine, dt: number): Pace => {
+    e.update(dt);
+    const at = e.draw();
+    cities.forEach((c, i) => {
+      const [x, y, w] = at(c.at[0], c.at[1]);
+      const tag = labels.current[i];
+      if (!tag) return;
+      tag.style.left = `${(x * 100).toFixed(2)}%`;
+      tag.style.top = `${(y * 100).toFixed(2)}%`;
+      tag.style.visibility = w > 0 && x > 0.05 && x < 0.95 && y > 0.04 && y < 0.93 ? "visible" : "hidden";
+    });
+    return e.moving || pull.current ? "fast" : "slow"; // only traffic is moving: half the frames are plenty
+  };
+  const { state, engine, wake } = useScene({ box, canvas, load, step, off: still });
+  const live = state === "live";
 
   const go = (slug: string | null) => {
     const lit = slug ?? active;
@@ -163,7 +83,6 @@ export function NightMap({ active, onSelect, className = "" }: { active: string;
         <div className="map-fade absolute inset-0">
           <picture>
             <source media="(max-width: 639px)" srcSet={withBase("/img/map/poster-phone.webp")} />
-            { }
             <img
               src={withBase("/img/map/poster.webp")}
               alt="Night map of the Tulsa metro: glowing highways, the street grid, the Arkansas River, and the six cities we serve"

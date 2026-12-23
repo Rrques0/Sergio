@@ -153,6 +153,7 @@ export class MudEngine {
 
   resize(w: number, h: number, dpr: number) {
     const { canvas } = this;
+    this.steps = dpr < 0.9 ? 8 : 12; // a struggling device also gets shorter shadow marches
     const W = Math.max(2, Math.round(w * dpr));
     const H = Math.max(2, Math.round(h * dpr));
     if (canvas.width !== W || canvas.height !== H) {

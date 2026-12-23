@@ -46,7 +46,7 @@ def screw():
     export("screw", [o])
 
 
-JOBS = {"screw": screw, "room": room, "kit": kit_, "boot": single("boot", T.boot), "lift": single("drywall-lift", T.drywall_lift)}
+JOBS = {"screw": screw, "room": room, "kit": kit_, "boot": single("boot", T.boot)}
 if __name__ == "__main__":
     for j in (sys.argv[1:] or JOBS):
         reset(); JOBS[j]()

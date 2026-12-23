@@ -1,7 +1,8 @@
 import { makeProgram, type Program } from "@/lib/gl";
+import { FULL_VS, GlowTarget } from "@/lib/glow";
 import { camera, cities, overview, project, stop, FOV, type Slug, type View } from "./camera";
 import metro from "./metro.json";
-import { DOWN_FS, FINAL_FS, FLAT_FS, FLAT_VS, FULL_VS, GROUND_FS, NODE_FS, NODE_VS, ROAD_FS, ROAD_VS, TOWER_FS, TOWER_VS, UP_FS } from "./shaders";
+import { FINAL_FS, FLAT_FS, FLAT_VS, GROUND_FS, NODE_FS, NODE_VS, ROAD_FS, ROAD_VS, TOWER_FS, TOWER_VS } from "./shaders";
 
 /** The Tulsa metro at night, drawn from real street, river, city-limit and building data. Plain WebGL2; no 3D library. */
 
@@ -59,17 +60,13 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export class MapEngine {
   private gl: WebGL2RenderingContext;
-  private prog: Record<"ground" | "flat" | "road" | "node" | "tower" | "down" | "up" | "final", Program>;
+  private prog: Record<"ground" | "flat" | "road" | "node" | "tower", Program>;
   private full: WebGLVertexArrayObject;
   private roads: Record<"A" | "B" | "C" | "D", Roads>;
   private water: Shape;
   private limits: { line: Roads; fill: Shape }[];
   private towers: Shape;
-  private float: boolean;
-  private msaa: WebGLRenderbuffer | null = null;
-  private depth: WebGLRenderbuffer | null = null;
-  private msFbo: WebGLFramebuffer | null = null;
-  private levels: { tex: WebGLTexture; fbo: WebGLFramebuffer; w: number; h: number }[] = [];
+  private target: GlowTarget;
   private aspect = 2;
   private time = 0;
   private run = 0;
@@ -90,9 +87,9 @@ export class MapEngine {
     const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" });
     if (!gl) throw new Error("no WebGL2");
     this.gl = gl;
-    this.float = Boolean(gl.getExtension("EXT_color_buffer_float") ?? gl.getExtension("EXT_color_buffer_half_float"));
+    this.target = new GlowTarget(gl, FINAL_FS);
     const p = (v: string, f: string) => makeProgram(gl, v, f);
-    this.prog = { ground: p(FULL_VS, GROUND_FS), flat: p(FLAT_VS, FLAT_FS), road: p(ROAD_VS, ROAD_FS), node: p(NODE_VS, NODE_FS), tower: p(TOWER_VS, TOWER_FS), down: p(FULL_VS, DOWN_FS), up: p(FULL_VS, UP_FS), final: p(FULL_VS, FINAL_FS) };
+    this.prog = { ground: p(FULL_VS, GROUND_FS), flat: p(FLAT_VS, FLAT_FS), road: p(ROAD_VS, ROAD_FS), node: p(NODE_VS, NODE_FS), tower: p(TOWER_VS, TOWER_FS) };
     this.full = gl.createVertexArray()!;
     this.roads = { A: this.road(pack, "A"), B: this.road(pack, "B"), C: this.road(pack, "C"), D: this.road(pack, "D") };
     this.water = this.shape(pack.get("WVx")!, pack.get("WVy")!, pack.get("WI")!);
@@ -197,58 +194,18 @@ export class MapEngine {
 
   // ───────────── size ─────────────
   resize(w: number, h: number, dpr: number) {
-    const { gl, canvas } = this;
+    const { canvas, target } = this;
     const [W, H] = [Math.max(8, Math.round(w * dpr)), Math.max(8, Math.round(h * dpr))];
     const aspect = w / h;
-    if (Math.abs(aspect - this.aspect) > 0.001 || !this.levels.length) {
+    if (Math.abs(aspect - this.aspect) > 0.001 || target.empty) {
       this.aspect = aspect;
       this.flight = null;
       this.view = this.focus ? stop(this.focus, aspect) : overview(aspect);
     }
-    if (canvas.width === W && canvas.height === H && this.levels.length) return;
+    if (canvas.width === W && canvas.height === H && !target.empty) return;
     canvas.width = W;
     canvas.height = H;
-    this.drop();
-    const [inner, type] = this.float ? [gl.RGBA16F, gl.HALF_FLOAT] : [gl.RGBA8, gl.UNSIGNED_BYTE];
-    const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
-    this.msFbo = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.msFbo);
-    this.msaa = gl.createRenderbuffer();
-    gl.bindRenderbuffer(gl.RENDERBUFFER, this.msaa);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, inner, W, H);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, this.msaa);
-    this.depth = gl.createRenderbuffer();
-    gl.bindRenderbuffer(gl.RENDERBUFFER, this.depth);
-    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.DEPTH_COMPONENT24, W, H);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.depth);
-    for (let i = 0; i < 7; i++) {
-      const [lw, lh] = [Math.max(2, W >> i), Math.max(2, H >> i)];
-      const tex = gl.createTexture()!;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, inner, lw, lh, 0, gl.RGBA, type, null);
-      for (const [k, v] of [
-        [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-        [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-        [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-      ] as const)
-        gl.texParameteri(gl.TEXTURE_2D, k, v);
-      const fbo = gl.createFramebuffer()!;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-      this.levels.push({ tex, fbo, w: lw, h: lh });
-    }
-  }
-  private drop() {
-    const { gl } = this;
-    for (const l of this.levels) {
-      gl.deleteTexture(l.tex);
-      gl.deleteFramebuffer(l.fbo);
-    }
-    this.levels = [];
-    gl.deleteRenderbuffer(this.msaa);
-    gl.deleteRenderbuffer(this.depth);
-    gl.deleteFramebuffer(this.msFbo);
+    target.resize(W, H);
   }
 
   // ───────────── moving around ─────────────
@@ -315,10 +272,7 @@ export class MapEngine {
       u.f("uMid", 3500, -4500);
     };
     const wide = Math.min(1, Math.max(0, Math.log(v.d / 3500) / Math.log(12))); // 0 over downtown, 1 for the whole metro
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.msFbo);
-    gl.viewport(0, 0, W, H);
-    gl.depthMask(true);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
+    this.target.begin();
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
 
@@ -428,47 +382,16 @@ export class MapEngine {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     });
 
-    // glow
-    gl.disable(gl.BLEND);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.msFbo);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.levels[0]!.fbo);
-    gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    const pass = (to: { fbo: WebGLFramebuffer; w: number; h: number } | null) => {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.fbo : null);
-      gl.viewport(0, 0, to ? to.w : W, to ? to.h : H);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-    u = prog.down.use();
-    for (let i = 1; i < 7; i++) {
-      const src = this.levels[i - 1]!;
-      u.tex("uPic", 0, src.tex);
-      u.f("uT", 1 / src.w, 1 / src.h);
-      u.f("uFirst", i === 1 ? 1 : 0);
-      pass(this.levels[i]!);
-    }
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
-    u = prog.up.use();
-    for (let i = 6; i > 1; i--) {
-      const src = this.levels[i]!;
-      u.tex("uPic", 0, src.tex);
-      u.f("uT", 1 / src.w, 1 / src.h);
-      u.f("uGain", 0.82);
-      pass(this.levels[i - 1]!);
-    }
-    gl.disable(gl.BLEND);
-    u = prog.final.use();
-    u.tex("uPic", 0, this.levels[0]!.tex);
-    u.tex("uGlow", 1, this.levels[1]!.tex);
-    u.f("uPage", ...(PAGE as [number, number, number]));
-    u.f("uBloom", 0.27 + 0.15 * wide);
-    u.f("uTime", this.time);
-    pass(null);
+    this.target.finish((f) => {
+      f.f("uPage", ...(PAGE as [number, number, number]));
+      f.f("uBloom", 0.27 + 0.15 * wide);
+      f.f("uTime", this.time);
+    });
     return (x, y) => project(cam.m, x, y);
   }
 
   dispose() {
-    this.drop();
+    this.target.dispose();
     for (const p of Object.values(this.prog)) p.dispose();
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
   }

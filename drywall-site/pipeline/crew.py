@@ -1,4 +1,4 @@
-"""Cut-outs for the careers page: boot, drywall lift, knives, screw gun, tape, mud pan. Each one floats on its own layer.
+"""Cut-outs for the careers page: boot, drywall lift, knives, tape. Each one floats on its own layer.
    python pipeline/crew.py [name ...] [preview]     then: python pipeline/crew.py web"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,9 +17,7 @@ PIECES = {
     "knife-a": (lambda c: T.knife12(c), (18, 142, -14), 620, 0.7, 0.55),
     "knife-b": (lambda c: T.knife12(c, mud=False), (-16, -139, -20), 620, 0.75, 0.42),
     "knife-c": (lambda c: T.knife12(c), (22, -28, -26), 560, 0.75, 0.42),
-    "screwgun": (lambda c: T.screwgun(c), (-8, -16, 152), 520, 0.62, 0.35),
     "tape": (lambda c: T.taperoll(c), (-14, 10, 28), 380, 0.8, 0.35),
-    "pan": (lambda c: T.mudpan(c), (16, -9, 24), 420, 0.8, 0.6),
 }
 
 

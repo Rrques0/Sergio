@@ -3,10 +3,11 @@ import { CalendarCheck2, Clock, Download, Upload, FileCheck2, HardHat, PhoneCall
 import { withBase } from "@/lib/site";
 import { company, sampleReviews, telHref } from "@/config/company";
 import { BuilderPlanForm } from "@/components/forms/BuilderPlanForm";
+import { FramingHero } from "@/components/frame/FramingHero";
+import { board, framing, total } from "@/components/frame/model";
+import { Takeoff } from "@/components/frame/Takeoff";
 import { FinalCta } from "@/components/site/FinalCta";
-import { BlueprintSvg } from "@/components/site/BlueprintSvg";
 import { ReviewStrip } from "@/components/site/ReviewStrip";
-import { BlueprintBuilding } from "@/components/three/BlueprintBuilding";
 import { Reveal } from "@/components/site/Reveal";
 import { SampleReviews } from "@/components/site/SampleReviews";
 import { Section, SectionHeading } from "@/components/site/Section";
@@ -25,10 +26,14 @@ const TURNAROUND = [
   { icon: ClipboardList, value: "Included", label: "punch-list visits after the other trades" },
 ];
 
+// counted once, when the page is built
+const { counts } = board();
+const { pieces } = framing();
+
 export default function BuildersPage() {
   return (
     <>
-      {/* ─────────── HERO: blueprint building exploder ─────────── */}
+      {/* ─────────── HERO: a building that frames itself ─────────── */}
       <section id="bp-hero" className="relative overflow-hidden border-b border-white/8 bg-[#0b1726]">
         <div aria-hidden="true" className="blueprint-grid absolute inset-0 opacity-50" />
         <div aria-hidden="true" className="pointer-events-none absolute top-1/3 left-1/2 h-[28rem] w-[46rem] -translate-x-1/2 rounded-full bg-[#2f6fd0]/15 blur-3xl" />
@@ -36,7 +41,10 @@ export default function BuildersPage() {
           <div className="mx-auto max-w-5xl text-center">
             <h1 className="text-[1.85rem] leading-[1.1] font-bold sm:text-4xl lg:text-[2.6rem]">For Tulsa Builders &amp; GCs — Drywall Subcontracting</h1>
           </div>
-          <BlueprintBuilding scrollTarget="#bp-hero" className="mx-auto mt-2 aspect-[16/11] w-full max-w-5xl sm:aspect-[16/8]" />
+          <FramingHero className="mx-auto mt-2 aspect-square w-full max-w-6xl sm:aspect-[2/1] sm:max-h-[40rem]" />
+          <p className="mx-auto max-w-4xl pb-2 text-center text-xs text-[#8fa9c4] sm:text-sm">
+            Sample building: {pieces.toLocaleString("en-US")} pieces of lumber, studs 16 in. on center. Drag to turn it, scroll to pull the floors apart.
+          </p>
         </div>
       </section>
 
@@ -59,9 +67,7 @@ export default function BuildersPage() {
               </a>
             </div>
           </Reveal>
-          <Reveal delay={100}>
-            <BlueprintSvg exploded className="mx-auto w-full max-w-lg" />
-          </Reveal>
+          <Takeoff counts={counts} total={total(counts)} />
         </div>
         <div className="container-x mt-12">
           <ReviewStrip reviews={sampleReviews.builder} />

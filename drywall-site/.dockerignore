@@ -9,3 +9,5 @@ data
 npm-debug.log*
 Dockerfile
 .dockerignore
+pipeline
+preview-out

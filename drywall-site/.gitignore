@@ -11,3 +11,7 @@ next-env.d.ts
 npm-debug.log*
 .DS_Store
 /preview-out
+
+# renders and raw exports from pipeline/
+/pipeline/out
+__pycache__/

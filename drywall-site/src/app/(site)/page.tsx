@@ -3,13 +3,11 @@ import { ArrowRight, Camera, Download, FileCheck2, Sparkles } from "lucide-react
 import { withBase } from "@/lib/site";
 import { company, gallery, sampleReviews } from "@/config/company";
 import { BeforeAfterSlider } from "@/components/site/BeforeAfterSlider";
-import { CtaPair } from "@/components/site/CtaButtons";
 import { GalleryMedia, PlaceholderBadge } from "@/components/site/GalleryMedia";
 import { Reveal } from "@/components/site/Reveal";
 import { ReviewStrip } from "@/components/site/ReviewStrip";
 import { ServiceCards } from "@/components/site/ServiceTiles";
-import { TrustBar } from "@/components/site/TrustBar";
-import { HeroRoom } from "@/components/three/HeroRoom";
+import { WallStory } from "@/components/three/story/WallStory";
 
 const STEPS = [
   { icon: Camera, label: "Upload Photos" },
@@ -22,26 +20,11 @@ export default function HomePage() {
 
   return (
     <>
-      {/* ─────────── HERO: scroll-exploding room ─────────── */}
-      <section id="hero" className="noise relative overflow-hidden border-b border-white/8">
-        <div aria-hidden="true" className="pointer-events-none absolute top-1/4 right-0 h-[36rem] w-[36rem] rounded-full bg-safety/10 blur-3xl" />
-        <div className="container-x relative grid items-center gap-4 pt-8 pb-10 sm:pt-12 lg:min-h-[min(calc(100svh-4.5rem),46rem)] lg:grid-cols-[0.95fr_1.05fr] lg:gap-6 lg:py-14">
-          <div className="max-w-xl">
-            <h1 className="text-[2.6rem] leading-[1.02] font-bold sm:text-6xl lg:text-[4.1rem]">A Construction Manager Runs Every Job.</h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-carbon-200">
-              Call back within {company.promises.callBackWithin}. Written quote within {company.promises.quoteWithin}. Clean job site, and we show up when we say we will.
-            </p>
-            <CtaPair className="mt-7" quoteLabel="Get a Quote" />
-            <TrustBar className="mt-7" />
-          </div>
-          <div className="flex justify-center lg:justify-end">
-            <HeroRoom scrollTarget="#hero" />
-          </div>
-        </div>
-      </section>
+      {/* ─────────── HERO: the wall story (dark → lit → up close → apart → back together) ─────────── */}
+      <WallStory />
 
       {/* ─────────── SERVICE CARDS + BEFORE/AFTER ─────────── */}
-      <section aria-labelledby="services-title" className="py-14 sm:py-20">
+      <section id="services" aria-labelledby="services-title" className="scroll-mt-16 py-14 sm:py-20">
         <div className="container-x">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
             <h2 id="services-title" className="text-2xl font-bold sm:text-3xl">

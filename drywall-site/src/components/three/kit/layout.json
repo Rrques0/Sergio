@@ -1,0 +1,18 @@
+{
+  "_note": "Room coordinates in inches: x runs along the right wall from the corner, y is negative into the room, z is up. Shared by the renders and the website. rot is in degrees (x, y, z).",
+  "rest": {
+    "work-light": { "at": [111, -27, 0.1], "rot": [0, 0, 20] },
+    "work-light-head": { "at": [111, -27, 63], "rot": [-17, 0, -101] },
+    "bucket": { "at": [73, -21, 0], "rot": [0, 0, 62] },
+    "knife-12": { "at": [71.5, -20, 11.2], "rot": [16, 14, 38] },
+    "mud-pan": { "at": [63, -62, 1.56], "rot": [0, 0, 28] },
+    "knife-6": { "at": [47.5, -69.5, 1.78], "rot": [-84, 0, 58] },
+    "tape-roll": { "at": [38, -79, 2.62], "rot": [90, 0, 25] },
+    "screw-gun": { "at": [96, -53, 5.02], "rot": [0, 0, -152] },
+    "utility-knife": { "at": [56, -84, 1.95], "rot": [90, 0, 200] },
+    "t-square": { "at": [14.9, -84, 1.2], "rot": [0, -73, 180] }
+  },
+  "cameras": {
+    "hero": { "eye": [250, -262, 176], "look": [54, -48, 40], "fov": 27 }
+  }
+}

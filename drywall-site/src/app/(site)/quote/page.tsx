@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { Clock, Droplets, FileCheck2, ShieldCheck } from "lucide-react";
 import { company, telHref } from "@/config/company";
 import { QuoteForm } from "@/components/forms/QuoteForm";
+import { DamagedWall } from "@/components/site/DamagedWall";
 import { TrustBar } from "@/components/site/TrustBar";
-import { DamagedWall } from "@/components/three/DamagedWall";
 
 export const metadata: Metadata = {
   title: "Get a Drywall Quote — 24-Hour Turnaround",
@@ -44,7 +44,6 @@ export default function QuotePage() {
               aside={
                 <div className="relative hidden overflow-hidden rounded-2xl border-2 border-dashed border-white/15 bg-[radial-gradient(circle_at_50%_45%,rgba(255,85,0,0.16),transparent_65%)] md:mt-7 md:block">
                   <DamagedWall className="h-full min-h-60 w-full" />
-                  <span className="pointer-events-none absolute bottom-2 left-3 text-xs font-semibold tracking-wide text-carbon-300 uppercase">Close-up + whole wall = faster quote</span>
                 </div>
               }
             />

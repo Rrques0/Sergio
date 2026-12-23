@@ -67,6 +67,7 @@ export default async function CityPage({ params }: Props) {
         }
         intro={`${city.intro} A construction manager calls you back within ${company.promises.callBackWithin} and sends a written quote within ${company.promises.quoteWithin}.`}
         quoteLabel={`Get a ${city.name} Quote`}
+        backdrop={{ src: `/img/map/${city.slug}.webp`, alt: `Night view of the real streets of ${city.name}, Oklahoma` }}
       />
 
       <Section labelledBy="res-title">

@@ -175,6 +175,36 @@ html.lenis body {
     transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* Careers: pieces of the kit drifting in the air */
+.kit-lean {
+  transform: perspective(900px) translate3d(calc(var(--px, 0) * var(--depth) * -1), calc(var(--py, 0) * var(--depth) * -1), 0) rotateY(calc(var(--px, 0) * 7deg))
+    rotateX(calc(var(--py, 0) * -7deg));
+}
+.kit-float {
+  animation: kit-float var(--sec) ease-in-out infinite alternate;
+}
+@keyframes kit-float {
+  from {
+    transform: translate3d(0, -2.4%, 0) rotate(calc(var(--turn) * -1));
+  }
+  to {
+    transform: translate3d(0, 2.4%, 0) rotate(var(--turn));
+  }
+}
+
+/* Quote: a sheet of light passing over the broken wall */
+.scan-beam {
+  animation: scan 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+@keyframes scan {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -188,4 +218,10 @@ html.lenis body {
     opacity: 1;
     transform: none;
   }
+}
+
+/* The night map melts into the page on all four sides. */
+.map-fade {
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 91%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
 }

@@ -87,8 +87,6 @@ export const company = {
 export type City = {
   slug: string;
   name: string;
-  /** Position on the stylized metro map (0–100 viewBox units, not to scale). */
-  map: { x: number; y: number };
   intro: string;
 };
 
@@ -96,37 +94,31 @@ export const serviceArea: City[] = [
   {
     slug: "tulsa",
     name: "Tulsa",
-    map: { x: 48, y: 44 },
     intro: "Home base. Repairs, remodels, and new-construction drywall across the city of Tulsa.",
   },
   {
     slug: "broken-arrow",
     name: "Broken Arrow",
-    map: { x: 72, y: 60 },
     intro: "Drywall repair, texture matching, basement finishes, and builder work for Broken Arrow homes and job sites.",
   },
   {
     slug: "bixby",
     name: "Bixby",
-    map: { x: 54, y: 78 },
     intro: "Patch-and-match repairs, remodels, and new-construction hang and finish for Bixby homeowners and builders.",
   },
   {
     slug: "jenks",
     name: "Jenks",
-    map: { x: 38, y: 68 },
     intro: "Fast drywall repairs and clean remodel work for Jenks homeowners, plus scheduled sub work for builders.",
   },
   {
     slug: "owasso",
     name: "Owasso",
-    map: { x: 66, y: 16 },
     intro: "Water-damage repairs, texture matching, and new-construction drywall for Owasso homes and subdivisions.",
   },
   {
     slug: "sand-springs",
     name: "Sand Springs",
-    map: { x: 18, y: 40 },
     intro: "Drywall repair, hang and finish, and remodel work for Sand Springs homeowners and contractors.",
   },
 ];

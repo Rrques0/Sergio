@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Check, Droplets, ShieldCheck, Wind } from "lucide-react";
-import { company, sampleReviews, serviceBySlug, telHref, type WallScene } from "@/config/company";
+import { company, sampleReviews, serviceBySlug, telHref } from "@/config/company";
 import { CtaPair } from "@/components/site/CtaButtons";
 import { FinalCta } from "@/components/site/FinalCta";
 import { TextureZoom } from "@/components/site/TextureZoom";
-import { WallIllustration } from "@/components/site/WallIllustration";
-import { MuddingHero } from "@/components/three/MuddingHero";
+import { MudWall } from "@/components/mud/MudWall";
 import { Reveal } from "@/components/site/Reveal";
 import { ReviewStrip } from "@/components/site/ReviewStrip";
 import { Section, SectionHeading } from "@/components/site/Section";
+import { withBase } from "@/lib/site";
 
 const service = serviceBySlug("drywall-repair")!;
 
@@ -20,11 +21,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services/drywall-repair" },
 };
 
-const REPAIR_TYPES: { scene: WallScene; title: string; body: string }[] = [
-  { scene: "hole", title: "Holes & Water Damage", body: "Doorknob holes, cut-outs, and soft board removed back to sound drywall." },
-  { scene: "water-stain", title: "Ceiling Patching", body: "Leak stains and sagging sections replaced and blended." },
-  { scene: "knockdown", title: "Texture Matching", body: "Tested on scrap board first, then feathered in." },
-  { scene: "orange-peel", title: "Texture Types", body: "Knockdown, orange peel, skip trowel, swirl, smooth." },
+/** Pictures: pipeline/closeups.py */
+const REPAIR_TYPES = [
+  { img: "hole", title: "Holes & Water Damage", body: "Doorknob holes, cut-outs, and soft board removed back to sound drywall." },
+  { img: "ceiling", title: "Ceiling Patching", body: "Leak stains and sagging sections replaced and blended." },
+  { img: "match", title: "Texture Matching", body: "Tested on scrap board first, then feathered in." },
+  { img: "types", title: "Texture Types", body: "Knockdown, orange peel, skip trowel, swirl, smooth." },
 ];
 
 const PROCESS = [
@@ -39,9 +41,9 @@ const PROCESS = [
 export default function DrywallRepairPage() {
   return (
     <>
-      {/* ─────────── HERO: liquid patch (scene only, like the mockup) ─────────── */}
+      {/* ─────────── HERO: mud the wall yourself (scene only, like the mockup) ─────────── */}
       <section className="relative isolate overflow-hidden border-b border-white/8 bg-carbon-800">
-        <MuddingHero className="aspect-[4/3] max-h-[70svh] w-full sm:aspect-[16/7]" />
+        <MudWall quoteHref={`/quote?type=${service.type}`} className="aspect-[4/5] max-h-[68svh] w-full sm:aspect-[16/7] sm:max-h-[74svh]" />
       </section>
 
       {/* ─────────── REPAIR & TEXTURE CARDS ─────────── */}
@@ -68,8 +70,8 @@ export default function DrywallRepairPage() {
           {REPAIR_TYPES.map((t, i) => (
             <Reveal as="li" key={t.title} delay={i * 70}>
               <div className="group overflow-hidden rounded-xl border border-white/8 bg-carbon-800">
-                <div className="aspect-[4/3] overflow-hidden">
-                  <WallIllustration scene={t.scene} className="h-full w-full transition duration-700 group-hover:scale-110" />
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <Image src={withBase(`/img/repair/${t.img}.webp`)} alt={`3D rendering: ${t.title.toLowerCase()}`} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover transition duration-700 group-hover:scale-110" />
                 </div>
                 <div className="p-4">
                   <h3 className="text-base font-bold sm:text-lg">{t.title}</h3>
@@ -92,7 +94,7 @@ export default function DrywallRepairPage() {
             </Link>
           </Reveal>
           <Reveal delay={100}>
-            <TextureZoom scene="knockdown" label="Close-up of a knockdown texture swatch with a zoom lens" className="aspect-[16/9]" />
+            <TextureZoom label="3D rendering of a mudded patch in a knockdown wall, with a zoom lens" className="aspect-[16/9]" />
           </Reveal>
         </div>
       </Section>

@@ -252,14 +252,14 @@ def tube(name, path, radii, seg, disp=None):
     return np.array(V), np.array(R), F
 
 
-def cuff_and_sleeve(J, bend=(0, 0), length=0.42):
-    """Ribbed knit cuff with an orange hem, then a work-shirt sleeve running up the forearm. bend turns the forearm (degrees)."""
+def cuff_and_sleeve(J, bend=(0, 0), length=0.42, elbow=None):
+    """Ribbed knit cuff with an orange hem, then a work-shirt sleeve running up the forearm. bend turns the forearm (degrees); past the elbow the arm swings round to point along `elbow`."""
     w = J["wrist"]; c0 = np.array([w[0] - 0.0015, w[1] + 0.0005, 0.040]); D = norm(np.array([math.tan(math.radians(bend[0])), math.tan(math.radians(bend[1])), 1.0]))
-    def path(z0, z1, n):
-        out = []
-        for i in range(n):
-            z = z0 + (z1 - z0) * i / (n - 1); k = max(0, z - 0.012); e = k * k / (k + 0.02); out.append(c0 + np.array([0, 0, z]) * 1.0 + np.array([D[0], D[1], 0]) / D[2] * e)
-        return np.array(out)
+    fine = np.linspace(-0.01, max(length, 0.1), 1200); ease = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1)); g = ease((fine - 0.008) / 0.045)[:, None]
+    dirs = np.array([0, 0, 1.0]) * (1 - g) + D * g
+    if elbow is not None: g = ease((fine - 0.13) / 0.17)[:, None]; dirs = dirs * (1 - g) + norm(np.asarray(elbow, float)) * g
+    dirs /= np.linalg.norm(dirs, axis=1, keepdims=True); line = np.cumsum(dirs, axis=0) * (fine[1] - fine[0]); line += c0 - np.array([np.interp(0, fine, line[:, k]) for k in range(3)])
+    def path(z0, z1, n): z = np.linspace(z0, z1, n); return np.stack([np.interp(z, fine, line[:, k]) for k in range(3)], 1)
     obs = []
     # cuff
     n = 90; p = path(-0.004, 0.064, n); z = np.linspace(0, 1, n)
@@ -267,15 +267,20 @@ def cuff_and_sleeve(J, bend=(0, 0), length=0.42):
     V, R, F = tube("cuff", p, rad, 336, lambda a, L: 0.018 * abs(math.sin(a * 28)) ** 0.7 + 0.012 * math.sin(L * 0.35 + 2 * math.sin(a * 2)) + 0.02 * (L > 60))
     o = tri_mesh("cuff", V, F); put_attr(o, "rest", np.c_[R[:, 0] * 28, R[:, 1], R[:, 2]]); obs.append((o, "cuff", R))
     # sleeve
-    n = 200; p = path(0.046, length, n)
-    rad = [(0.0335 + 0.012 * min(1, i / 60) + 0.004 * i / n, 0.0415 + 0.013 * min(1, i / 60) + 0.006 * i / n) for i in range(n)]
-    r = np.random.default_rng(5); folds = [(r.uniform(8, 210), r.uniform(-.55, .55), r.uniform(0, 6.28), r.uniform(5, 13), r.uniform(.5, 1.1)) for _ in range(26)]
+    n = int(200 * length / 0.42); p = path(0.046, length, n)
+    rad = [(0.0335 + 0.012 * min(1, i / 60) + 0.004 * i / 200, 0.0415 + 0.013 * min(1, i / 60) + 0.006 * i / 200) for i in range(n)]
+    r = np.random.default_rng(11); waves = [(norm(r.normal(size=2) * [1, 1.0]), r.uniform(.55, 1.5), r.uniform(0, 6.28)) for _ in range(9)]
+    creases = [(r.uniform(26, 330), r.uniform(-1.5, 1.5), r.uniform(0, 6.28), r.uniform(4, 9), r.uniform(.5, 1.0), r.uniform(.5, 1.3)) for _ in range(30)]
+    creases += [(L0 + 300 * k + r.uniform(-20, 20), sl, a0 + 1.7 * k, wd, am, sp) for k in range(1, 1 + int((length - 0.05) / 0.33)) for L0, sl, a0, wd, am, sp in creases[:30]]
     def fold(a, L):
-        v = 0.0
-        for L0, sl, a0, wd, am in folds:
-            d = L - L0 - 26 * sl * math.sin(a - a0); g = max(0, math.cos((a - a0) * 0.5)) ** 2; v += am * math.exp(-(d / wd) ** 2) * g
-        hem = 0.05 * math.exp(-((L - 1.5) / 2.2) ** 2) - 0.03 * math.exp(-((L - 21) / 1.2) ** 2)
-        return 0.062 * v * min(1, L / 22 + 0.12) - 0.05 * min(1, L / 30) + hem
+        """Loose cloth: broad soft drape plus sharp slanted creases that fade out around the arm."""
+        x, y = math.cos(a), math.sin(a); v = 0.0
+        for (d, f, p) in waves: v += math.sin(f * (d[0] * L / 26 + 1.6 * d[1] * (x * math.cos(p) + y * math.sin(p))) + p) / 9
+        c = 0.0
+        for L0, sl, a0, wd, am, sp in creases:
+            da = (a - a0 + math.pi) % (2 * math.pi) - math.pi; d = (L - L0 - 17 * sl * da) / wd; c += am * math.exp(-(da / sp) ** 2) * (math.exp(-abs(d) * 1.3) if d > 0 else math.exp(-(d * 1.9) ** 2))
+        hem = 0.05 * math.exp(-((L - 1.5) / 2.2) ** 2) - 0.03 * math.exp(-((L - 21) / 1.2) ** 2); sag = 0.05 * max(0, -x) * min(1, L / 60)
+        k = min(1, max(0, L - 20) / 30); return k * (0.10 * v + 0.075 * c) - 0.03 * min(1, L / 30) + hem + sag
     V, R, F = tube("sleeve", p, rad, 220, fold)
     o = tri_mesh("sleeve", V, F); put_attr(o, "rest", np.c_[R[:, 0] * 45, R[:, 1], R[:, 2]]); m = o.modifiers.new("t", "SOLIDIFY"); m.thickness = 0.0016; m.offset = -1; obs.append((o, "sleeve", R))
     return obs
@@ -295,8 +300,8 @@ def cloth(name, color, dark, rib=False, tick=1.0):
     return m
 
 
-def build(slant=42, roll=0, lv=3, bend=(0, 10), R=12.4, thumb_ahead=30):
-    """Glove, cuff and sleeve holding a 6-in knife. Returns the objects and the matrix that carries the knife into the hand."""
+def build(slant=42, roll=0, lv=3, bend=(0, 10), R=12.4, thumb_ahead=30, sleeve=0.42, elbow=None):
+    """Glove, cuff and sleeve holding a 6-in knife. elbow is the upper-arm direction in the knife's own frame. Returns the objects and the matrix that carries the knife into the hand."""
     J, V, F, names, W = load(); P, q, c, a, cost = grip(J, slant, R, thumb_ahead)
     X, rest, G, rub, nR = glove(J, V, F, names, W, P, q, lv)
     th = P.joints(P.mats(q))["thumb-tip"]; n = th - c; n = norm(n - a * (n @ a))      # the side of the handle the thumb presses
@@ -312,7 +317,7 @@ def build(slant=42, roll=0, lv=3, bend=(0, 10), R=12.4, thumb_ahead=30):
     X = L @ K[:3, :3].T + K[:3, 3]
     g = tri_mesh("glove", X, G); put_attr(g, "rest", rest * 1000); put_attr(g, "restn", nR); put_attr(g, "rubber", rub); g.data.materials.append(glove_material())
     obs = [g]
-    for o, k, _ in cuff_and_sleeve(J, bend):
+    for o, k, _ in cuff_and_sleeve(J, bend, sleeve, None if elbow is None else K[:3, :3] @ np.asarray(elbow, float)):
         o.data.materials.append(cloth("cuffm", "#c4c7ca", "#74787c") if k == "cuff" else cloth("sleevem", "#3c4a5c", "#1f2833", tick=0.8)); obs.append(o)
     for o in obs:
         for p in o.data.polygons: p.use_smooth = True

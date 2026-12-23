@@ -1,5 +1,8 @@
 """The drywall-repair picture: a gloved hand pulling a thick swipe of joint compound over a taped seam.
-   python pipeline/mudding.py [preview] [phone]        Inches; the wall is the plane y=0, the camera looks along +Y."""
+   python pipeline/mudding.py [preview] [phone]        the still pictures
+   python pipeline/mudding.py rig [preview]            the pieces the live page moves around: bare wall, mud heights, hand and sleeve lit from several sides
+   python pipeline/mudding.py web                      writes public/img/mud and src/components/mud/rig.json
+   Inches; the wall is the plane y=0, the camera looks along +Y."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hand import *
@@ -55,10 +58,11 @@ def swipe(path, half=3.0, seed=4, start_blob=1.0, drips=()):
     H = np.maximum(H, heap)
     # drips hanging from the low side
     for (x, z, ln, w) in drips:
+        col_ = H[:, int((x - X0) / RES)]; z = gz[np.argmax(col_ > 0.06)] + 0.35
         t = np.clip((z - ZZ) / ln, 0, 1); wd = w * (0.62 + 0.25 * np.exp(-((t - 0.02) / 0.12) ** 2) + 0.55 * np.exp(-((t - 0.94) / 0.075) ** 2)); u = (XX - x - 0.05 * np.sin(ZZ * 1.7)) / wd
         body_ = np.sqrt(np.clip(1 - u ** 2, 0, 1)) * np.where((ZZ < z + 0.25) & (ZZ > z - ln), 1, 0); tail = np.sqrt(np.clip(1 - (np.hypot(XX - x, (ZZ - (z - ln)) * 1.0) / (w * 1.15)) ** 2, 0, 1))
         H = np.maximum(H, np.maximum(body_ * wd * 0.85, tail * w * 0.95))
-    H = np.maximum(H, 0); soft = gaussian_filter(H, 1.6); H = np.where(soft > 0.004, soft, 0)
+    H = gaussian_filter(np.maximum(H, 0), 1.6)
     return gx, gz, H, P, D
 
 
@@ -69,10 +73,14 @@ def wall_picture(ppi=40, seed=21):
     from PIL import Image
     w, h = int((X1 - X0) * ppi), int((Z1 - Z0) * ppi); x = X0 + (np.arange(w) + .5) / ppi; z = Z1 - (np.arange(h) + .5) / ppi; XX, ZZ = np.meshgrid(x, z)
     big, mid, fine = noise2((h, w), 420, seed), noise2((h, w), 90, seed + 1), noise2((h, w), 5, seed + 2)
-    fib = noise2((h, w // 9 + 1), 5, seed + 3).repeat(9, 1)[:, :w]
+    def drawn(step_x, step_z, sd, wander=1.5):
+        """Noise pulled out along z, with every column starting somewhere else."""
+        g = np.random.default_rng(sd).normal(size=(int(h / step_z) + 12, int(w / step_x) + 4)); ph = wander * (noise1(w, 9, sd + 1) + noise1(w, 40, sd + 2))
+        return map_coordinates(g, [np.arange(h)[:, None] / step_z + 4 + ph[None, :], np.broadcast_to(np.arange(w)[None, :] / step_x, (h, w))], order=3, mode="nearest")
+    fib = map_coordinates(np.random.default_rng(seed + 3).normal(size=(h // 3 + 4, w // 40 + 4)), [np.arange(h)[:, None] / 3 + 0.0 * XX, np.arange(w)[None, :] / 40 + 0.0 * XX], order=3, mode="nearest")
     c = np.ones((h, w, 1)) * rgb("#bdb3a3"); c = c * (1 + 0.030 * big + 0.018 * mid + 0.010 * fine + 0.008 * fib)[..., None]; H = 0.0006 * fine + 0.0008 * mid
-    lines = noise2((h // 14 + 1, w), 3, seed + 4).repeat(14, 0)[:h]                   # a knife leaves streaks running up the seam
-    streak = noise2((h // 60 + 2, w), 10, seed + 5); streak = np.array([np.interp(np.arange(h) / 60, np.arange(len(streak)), streak[:, i]) for i in range(0, w, 1)]).T
+    q = ppi / 40; lines = 0.8 * drawn(3.2 * q, 150 * q, seed + 4) + 0.6 * drawn(9 * q, 260 * q, seed + 6)          # a knife leaves streaks running up the seam
+    streak = 0.8 * drawn(7 * q, 70 * q, seed + 5) + 0.6 * drawn(22 * q, 120 * q, seed + 7)
     def coat(cx, half, tone, thick, sd, rag, tear):
         nonlocal c, H
         eL = half + rag * noise1(h, 34, sd) + 0.35 * rag * noise1(h, 7, sd + 1); eR = half + rag * noise1(h, 40, sd + 2) + 0.35 * rag * noise1(h, 6, sd + 3)
@@ -98,37 +106,122 @@ def knife_pose(edge, toward, lean):
     return M
 
 
-def scene(preview=False, lean=30, bend=(0, 8), slant=42, roll=0):
+ARM = (10, 6)                                            # upper arm: direction along the wall, rise off the wall (degrees)
+LEAN, EYE = 30, 46                                       # knife tipped off the wall (degrees), camera distance (inches)
+WIDE, TALL = dict(mid=(-0.6, -1.7), h=17.05, px=(2400, 1050)), dict(mid=(2.3, -2.4), h=20.4, px=(1200, 1500))
+AREA = (-20.5, 19.5, -13.0, 8.2)                         # the part of the wall the live page can show
+
+
+def scene(preview=False, bend=(0, 8), slant=42, roll=0, mud=True, lv=3):
+    """Returns the knife-edge point, the pull direction and the three pieces that move."""
     reset(); import interior as I
     wall_picture(24 if preview else 40)
     w = I.panel("wall", X1 - X0, Z1 - Z0, I.wallmat("mudding", 1.0)); w.data.transform(Matrix.Translation(Vector((X0, 0, Z0)) * IN))
-    gx, gz, H, P, D = swipe(PATH, drips=DRIPS); mud_mesh(gx, gz, H, mud_material())
-    obs, K, info = build(slant=slant, roll=roll, lv=3, bend=bend); print(info)
-    M = knife_pose(P[-1] - D[-1] * 0.05, (0.60, -0.80) if False else tuple(D[-1]), lean); T_ = Matrix((M @ np.linalg.inv(K)).tolist())
-    for o in obs: o.matrix_world = T_ @ o.matrix_world
-    kn = T.knife6(bpy.context.scene.collection); kn.matrix_world = Matrix(M.tolist())
-    return P, D
+    gx, gz, H, P, D = swipe(PATH, drips=DRIPS); m = mud_mesh(gx, gz, H, mud_material()) if mud else None
+    E = P[-1] - D[-1] * 0.05; M = knife_pose(E, tuple(D[-1]), LEAN); a, up = math.radians(ARM[0]), math.radians(ARM[1])
+    obs, K, info = build(slant=slant, roll=roll, lv=lv, bend=bend, sleeve=1.30, elbow=M[:3, :3].T @ np.array([math.cos(a) * math.cos(up), -math.sin(up), math.sin(a) * math.cos(up)])); print(info)
+    T_ = M @ np.linalg.inv(K)
+    for o in obs: o.matrix_world = Matrix(T_.tolist()) @ o.matrix_world
+    kn = T.knife6(bpy.context.scene.collection); kn.matrix_world = Matrix(M.tolist()); bpy.context.view_layer.update()
+    return dict(edge=E, dir=D[-1], hand=[obs[0], obs[1], kn], sleeve=[obs[2]], knife=kn, wall=w, mud=m, T=T_, H=(gx, gz, H))
 
 
-def shot(preview=False, phone=False, **k):
-    P, D = scene(preview, **k)
-    world("#aebccb", 0.20)
-    light("AREA", (-60, -22, 40), (0, 0, 0), 46, "#fff6ea", 16)
-    light("AREA", (0, -70, 50), (0, 0, 0), 9, "#eaf1ff", 46)
-    light("AREA", (40, -30, -26), (4, -4, -2), 3.2, "#ff9a5a", 18)
-    W_, H_ = (960, 420) if preview else (2400, 1050)
-    if phone: W_, H_ = (480, 600) if preview else (1200, 1500)
-    cycles(W_, H_, spp=20 if preview else 96, exposure=0.0, bounces=6)
-    if phone: camera((1.2, -46, -3), (1.2, 0, -2.4), 25)
-    else: camera((-0.6, -46, -2.2), (-0.6, 0, -1.7), 21)
-    shoot(os.path.join(SHOTS, "mudding" + ("-phone" if phone else "") + ("-p" if preview else "") + ".png"))
+def only(lamp, obs, exclude=False):
+    """Light linking: the lamp lights just these objects, or everything but these."""
+    c = bpy.data.collections.new(lamp.name + "-link")
+    for o in ([o for o in bpy.context.scene.objects if o.type == "MESH" and o not in obs] if exclude else obs): c.objects.link(o)
+    lamp.light_linking.receiver_collection = c
+
+
+LAMPS = [("key", (-60, -22, 40), (0, 0, 0), 46, "#fff6ea", 16), ("knife", (-60, -22, 40), (0, 0, 0), 40, "#fff6ea", 16), ("sheen", (-34, -30, 60), (6, 0, 0), 5, "#e6eefc", 60),
+         ("fill", (0, -70, 50), (0, 0, 0), 9, "#eaf1ff", 46), ("warm", (40, -30, -26), (4, -4, -2), 3.2, "#ff9a5a", 18)]
+SKY = ("#aebccb", 0.20)
+
+
+def lamps(knife, turn=0.0, about=(0, 0)):
+    """The job light. turn swings the whole set around the camera axis, which is the same as turning the hand the other way."""
+    a = math.radians(turn); c, s = math.cos(a), math.sin(a); about = np.asarray(about, float)
+    def spin(p): x, z = p[0] - about[0], p[2] - about[1]; return (about[0] + c * x - s * z, p[1], about[1] + s * x + c * z)
+    world(*SKY)
+    for n, eye, look, w, col, size in LAMPS:
+        l = light("AREA", spin(eye), spin(look), w, col, size, name=n)
+        if n == "key": only(l, [knife], exclude=True)
+        if n in ("knife", "sheen"): only(l, [knife])
+        if n == "knife": l.visible_glossy = False
+
+
+def front(edge, mid, h, roll=0.0):
+    """Camera straight in front of the knife edge. The frame is moved by shifting the lens, so the hand looks the same wherever it goes."""
+    v = np.asarray(mid, float) - np.asarray(edge, float); a = math.radians(roll); ex, ey = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+    cam = camera((edge[0], -EYE, edge[1]), (edge[0], 0, edge[1]), math.degrees(2 * math.atan(h / 2 / EYE)), shift=(v @ ex / h, v @ ey / h))
+    cam.rotation_euler.rotate_axis("Z", a); return cam
+
+
+def shot(preview=False, phone=False, hand=True, name=None):
+    s = scene(preview); lamps(s["knife"]); f = TALL if phone else WIDE; q = 0.4 if preview else 1
+    if not hand:
+        for o in s["hand"] + s["sleeve"]: o.hide_render = True
+    cycles(int(f["px"][0] * q), int(f["px"][1] * q), spp=20 if preview else 96, exposure=0.0, bounces=6); front(s["edge"], f["mid"], f["h"])
+    shoot(os.path.join(SHOTS, (name or "mudding") + ("-phone" if phone else "") + ("-p" if preview else "") + ".png"))
+
+
+# ───────────── pieces for the live page ─────────────
+RIG = os.path.join(HERE, "out", "mud"); os.makedirs(RIG, exist_ok=True)
+TURN = dict(hand=(-66, -44, -22, 0, 22, 44), sleeve=(-50, -25, 0, 25)); PPI = dict(hand=52, sleeve=40); REACH = 40
+
+
+def flat(p, edge, roll):
+    """Where 3D points land on the picture: inches from the knife edge, measured on the wall, in a frame turned by roll degrees."""
+    p = np.asarray(p, float) / 0.0254; k = EYE / (EYE + p[:, 1]); x, z = (p[:, 0] - edge[0]) * k, (p[:, 2] - edge[1]) * k; a = math.radians(roll); return np.c_[x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a)]
+
+
+def points(obs):
+    dg = bpy.context.evaluated_depsgraph_get(); out = []
+    for o in obs: me = o.evaluated_get(dg).data; v = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", v); M = np.array(o.matrix_world); out.append(v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])
+    return np.concatenate(out)
+
+
+def bones(s):
+    """Where the wrist, elbow and shoulder end are in space: inches from the knife edge as (right, up, off the wall). The page casts the arm's shadow from these."""
+    sl = points(s["sleeve"]) / 0.0254; sl = sl[:len(sl) // 2].reshape(-1, 220, 3).mean(1); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(sl, axis=0), axis=1))]
+    return [[round(float(v), 2) for v in (sl[i][0] - s["edge"][0], sl[i][2] - s["edge"][1], -sl[i][1])] for i in (8, int(np.searchsorted(L, 5.5)), int(np.searchsorted(L, 11)), len(sl) - 1)]
+
+
+def rig(preview=False):
+    import json
+    s = scene(preview); E = s["edge"]; th = math.degrees(math.atan2(s["dir"][1], s["dir"][0]))
+    sl = points(s["sleeve"]); sl = sl[:len(sl) // 2].reshape(-1, 220, 3); line = flat(sl.mean(1), E, 0)                # outside of the sleeve, ring by ring
+    a, b = line[6], line[90]; ph = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])); pivot = line[8]; print("knife", round(th, 1), "sleeve", round(ph, 1), "wrist", pivot.round(2), "reach", (line[-1] - pivot).round(1))
+    out = dict(area=AREA, eye=EYE, lean=LEAN, edge=[round(float(v), 3) for v in E], knife=round(th, 2), sleeve=round(ph, 2), wrist=[round(float(v), 3) for v in pivot], bones=bones(s), lamps=LAMPS, sky=SKY, wide=WIDE, tall=TALL, parts={})
+    everything = s["hand"] + s["sleeve"]; q = 0.45 if preview else 1; s["mud"].hide_render = True
+    # hand and sleeve, one picture per light direction; both in frames turned so the knife (or the sleeve) lies flat
+    s["wall"].visible_camera = False
+    for part, roll in (("hand", th), ("sleeve", ph)):
+        f = flat(points(s[part]) if part == "hand" else sl.reshape(-1, 3), E, roll)
+        if part == "sleeve": f = f[f[:, 0] < f[:, 0].min() + REACH]
+        lo, hi = f.min(0) - 0.25, f.max(0) + 0.25
+        size = hi - lo; mid = (lo + hi) / 2; a = math.radians(roll); m = E + np.array([mid[0] * math.cos(a) - mid[1] * math.sin(a), mid[0] * math.sin(a) + mid[1] * math.cos(a)])
+        out["parts"][part] = dict(box=[round(float(v), 3) for v in (*lo, *hi)], turn=TURN[part]); print(part, size.round(1))
+        for o in everything: o.visible_camera = o in s[part]
+        for t in TURN[part]:
+            for l in [o for o in bpy.context.scene.objects if o.type in ("LIGHT", "CAMERA")]: bpy.data.objects.remove(l, do_unlink=True)
+            lamps(s["knife"], -t, E); cycles(int(size[0] * PPI[part] * q), int(size[1] * PPI[part] * q), spp=20 if preview else 110, transparent=True, bounces=6); front(E, m, size[1], roll)
+            shoot(os.path.join(RIG, f"{part}{t:+d}" + ("-p" if preview else "") + ".png"))
+    # the wall on its own, and with only the mud (used to check the live shading)
+    s["wall"].visible_camera = True
+    for o in everything: o.hide_render = True
+    for l in [o for o in bpy.context.scene.objects if o.type in ("LIGHT", "CAMERA")]: bpy.data.objects.remove(l, do_unlink=True)
+    lamps(s["knife"]); x0, x1, z0, z1 = AREA
+    for n, mud in (("wall", False), ("wallmud", True)):
+        s["mud"].hide_render = not mud; cycles(int((x1 - x0) * 42 * q), int((z1 - z0) * 42 * q), spp=20 if preview else 72, bounces=6); front(E, ((x0 + x1) / 2, (z0 + z1) / 2), z1 - z0); shoot(os.path.join(RIG, n + ("-p" if preview else "") + ".png"))
+    gx, gz, H = s["H"]; np.save(os.path.join(RIG, "height.npy"), H.astype(np.float32)); json.dump(out, open(os.path.join(RIG, "rig.json"), "w"), indent=1)
 
 
 def mud_mesh(gx, gz, H, mat):
     """Only the cells that hold mud, so the edge stays crisp."""
-    nz, nx = H.shape; idx = -np.ones(H.shape, int); on = H > 0.004; g = on.copy()
+    nz, nx = H.shape; idx = -np.ones(H.shape, int); on = H > 0.0015; g = on.copy()
     g[1:] |= on[:-1]; g[:-1] |= on[1:]; g[:, 1:] |= g[:, :-1].copy(); g[:, :-1] |= g[:, 1:].copy(); k = np.argwhere(g); idx[g] = np.arange(len(k))
-    XX, ZZ = np.meshgrid(gx, gz); y = -(H[g] + np.where(on[g], 0.006, -0.02)); V = np.c_[XX[g], y, ZZ[g]] * IN
+    XX, ZZ = np.meshgrid(gx, gz); y = -(H[g] - 0.014); V = np.c_[XX[g], y, ZZ[g]] * IN
     a, b, c, d = idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]; ok = (a >= 0) & (b >= 0) & (c >= 0) & (d >= 0); F = np.c_[a[ok], b[ok], c[ok], d[ok]]
     me = bpy.data.meshes.new("mud"); me.vertices.add(len(V)); me.vertices.foreach_set("co", V.astype(np.float32).ravel()); me.loops.add(F.size); me.loops.foreach_set("vertex_index", F.ravel().astype(np.int32)); me.polygons.add(len(F)); me.polygons.foreach_set("loop_start", np.arange(0, F.size, 4, dtype=np.int32)); me.polygons.foreach_set("use_smooth", np.ones(len(F), bool)); me.update(calc_edges=True); me.validate()
     o = bpy.data.objects.new("mud", me); link(o); me.materials.append(mat); return o
@@ -143,5 +236,30 @@ def mud_material(name="mudwet", color="#f5efe5"):
     return m
 
 
+def web():
+    """Pictures and numbers for src/components/mud."""
+    import json
+    from PIL import Image
+    from scipy.ndimage import zoom
+    dst = os.path.join(ROOT, "public", "img", "mud"); os.makedirs(dst, exist_ok=True); d = json.load(open(os.path.join(RIG, "rig.json"))); kb = lambda f: os.path.getsize(os.path.join(dst, f)) // 1024
+    for a, b in (("mudding", "poster"), ("mudding-phone", "poster-phone")):
+        im = Image.open(os.path.join(SHOTS, a + ".png")).convert("RGB"); im = im.resize((1920, 840) if b == "poster" else (960, 1200), Image.LANCZOS); im.save(os.path.join(dst, b + ".webp"), quality=80, method=6); print(b, kb(b + ".webp"), "KB")
+    im = Image.open(os.path.join(RIG, "wall.png")).convert("RGB"); im.save(os.path.join(dst, "wall.webp"), quality=80, method=6); print("wall", im.size, kb("wall.webp"), "KB")
+    # mud heights: square-rooted so thin mud keeps its detail
+    H = np.load(os.path.join(RIG, "height.npy")); x0, x1, z0, z1 = AREA; w, h = int((x1 - x0) * 36), int((z1 - z0) * 36); from scipy.ndimage import map_coordinates
+    gx = (x0 + (np.arange(w) + .5) / 36 - X0) / RES - .5; gz = (z1 - (np.arange(h) + .5) / 36 - Z0) / RES - .5; G = map_coordinates(H, np.meshgrid(gz, gx, indexing="ij"), order=1)
+    top = 0.7; v = np.sqrt(np.clip(G, 0, top) / top) * 255; v += np.where(v > 0.5, np.random.default_rng(1).uniform(-.5, .5, v.shape), 0); Image.fromarray(np.clip(v + .5, 0, 255).astype(np.uint8)).save(os.path.join(dst, "height.webp"), lossless=True, quality=100, method=6); print("height", (w, h), kb("height.webp"), "KB, tallest", round(float(G.max()), 2)); d["height"] = dict(top=top, ppi=36)
+    pad = 8
+    for part, P in d["parts"].items():
+        fr = [Image.open(os.path.join(RIG, f"{part}{t:+d}.png")) for t in P["turn"]]; fw, fh = fr[0].size; sheet = Image.new("RGBA", (fw + 2 * pad, (fh + 2 * pad) * len(fr)))
+        for i, f in enumerate(fr): sheet.paste(f, (pad, i * (fh + 2 * pad) + pad))
+        sheet.save(os.path.join(dst, part + ".webp"), quality=82, method=6, exact=False); P.update(frame=[fw, fh], pad=pad, sheet=list(sheet.size)); print(part, sheet.size, kb(part + ".webp"), "KB")
+    out = os.path.join(ROOT, "src", "components", "mud"); os.makedirs(out, exist_ok=True); json.dump(d, open(os.path.join(out, "rig.json"), "w"), indent=1)
+
+
 if __name__ == "__main__":
-    shot("preview" in sys.argv, "phone" in sys.argv)
+    a = sys.argv[1:]
+    if "web" in a: web()
+    elif "rig" in a: rig("preview" in a)
+    elif "bones" in a: import json; f = os.path.join(RIG, "rig.json"); d = json.load(open(f)); d["bones"] = bones(scene(True, mud=False, lv=1)); json.dump(d, open(f, "w"), indent=1); print("bones", d["bones"])
+    else: shot("preview" in a, "phone" in a)

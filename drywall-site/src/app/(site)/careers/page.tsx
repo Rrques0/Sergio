@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, HardHat, Hammer, Layers, Users, CalendarCheck, Wrench } from "lucide-react";
 import { CareerForm } from "@/components/forms/CareerForm";
+import { FloatingKit } from "@/components/site/FloatingKit";
 import { Reveal } from "@/components/site/Reveal";
 import { Section, SectionHeading } from "@/components/site/Section";
-import { FloatingTools } from "@/components/three/FloatingTools";
 import type { ApplicantRoleName } from "@/lib/labels";
 
 export const metadata: Metadata = {
@@ -47,7 +47,7 @@ export default function CareersPage() {
               Apply Now <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </a>
           </div>
-          <FloatingTools className="aspect-[5/4] w-full max-sm:max-h-[22rem] lg:aspect-[6/5]" />
+          <FloatingKit className="mx-auto aspect-[1/1] w-full max-w-[34rem]" />
         </div>
       </section>
 

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { serviceArea } from "@/config/company";
 import { FinalCta } from "@/components/site/FinalCta";
-import { HouseModel } from "@/components/three/HouseModel";
 import { Reveal } from "@/components/site/Reveal";
 import { Section, SectionHeading } from "@/components/site/Section";
 import { ServiceAreaMap } from "@/components/site/ServiceAreaMap";
@@ -18,11 +17,11 @@ export default function ServiceAreaPage() {
   return (
     <>
       <section className="noise relative overflow-hidden border-b border-white/8">
-        <div className="container-x relative pt-10 pb-16 sm:pt-14">
-          <div className="mx-auto mb-8 max-w-3xl text-center">
+        <div className="relative pt-8 pb-16 sm:pt-12">
+          <div className="container-x mx-auto max-w-4xl text-center">
             <h1 className="text-[1.85rem] leading-[1.1] font-bold sm:text-4xl lg:text-[2.6rem]">Our Service Area — Tulsa Metro Coverage</h1>
           </div>
-          <ServiceAreaMap illustration={<HouseModel className="aspect-[4/3] w-full" />} />
+          <ServiceAreaMap />
         </div>
       </section>
       <Section tone="darker" labelledBy="cities-title">

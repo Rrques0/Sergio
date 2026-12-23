@@ -52,11 +52,11 @@ async function shoot(browser, p, mobile) {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(path.join(OUT, "img"), { recursive: true });
   const browser = await chromium.launch({ args: gl });
-  for (const p of PANELS) {
-    await shoot(browser, p, false);
-    await shoot(browser, p, true);
-    console.log("captured", p.n, p.path);
-  }
+  const jobs = PANELS.flatMap((p) => [[p, false], [p, true]]);
+  const worker = async () => {
+    for (let j = jobs.shift(); j; j = jobs.shift()) await shoot(browser, ...j);
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]); // four pages at a time
   await browser.close();
 
   const panels = PANELS.map(

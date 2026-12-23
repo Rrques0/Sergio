@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-tar -C "$ROOT" --exclude=./node_modules --exclude=./.next --exclude=./preview-out --exclude=./.env -cf - . | tar -C "$WORK" -xf -
+tar -C "$ROOT" --exclude=./node_modules --exclude=./.next --exclude=./preview-out --exclude=./pipeline --exclude=./.env -cf - . | tar -C "$WORK" -xf -
 ln -s "$ROOT/node_modules" "$WORK/node_modules"
 rm -rf "$WORK/src/app/api" "$WORK/src/app/admin" "$WORK/src/middleware.ts"
 
